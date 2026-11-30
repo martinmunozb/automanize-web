@@ -254,6 +254,18 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .file-drop:hover { border-color: #EAB308; background: #fffbeb; }
   .file-drop.has-file { border-style: solid; border-color: #EAB308; background: #fffbeb; color: #92400e; font-weight: 600; }
 
+  .rec-tag { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 700; background: #FBF0CE; color: #8a5a10; vertical-align: middle; }
+  .rec-sub { font-size: 11.5px; color: #999; margin-top: 2px; }
+  .fin-toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60;
+    display: none; align-items: center; gap: 14px; max-width: calc(100vw - 32px);
+    background: #111; color: white; padding: 12px 14px 12px 18px; border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.25); font-size: 13.5px;
+  }
+  .fin-toast.show { display: flex; }
+  .fin-toast button { background: #EAB308; color: #111; border: none; border-radius: 7px; padding: 7px 12px; font-weight: 800; font-family: inherit; cursor: pointer; flex-shrink: 0; }
+  .fin-toast button:disabled { opacity: 0.6; cursor: wait; }
+
   .loading-block { text-align: center; padding: 60px 20px; color: #aaa; font-size: 13px; }
   .spin-lg { width: 26px; height: 26px; border: 3px solid #f0f0f0; border-top-color: #EAB308; border-radius: 50%; animation: spin 0.7s linear infinite; margin: 0 auto 12px; }
 
@@ -402,6 +414,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="tab-pills">
           <button class="pill-btn active" data-fintab="gastos" onclick="finSwitchTab('gastos')">Gastos</button>
           <button class="pill-btn" data-fintab="ingresos" onclick="finSwitchTab('ingresos')">Ingresos</button>
+          <button class="pill-btn" data-fintab="recurrentes" onclick="finSwitchTab('recurrentes')">Recurrentes</button>
           <button class="pill-btn" data-fintab="actividad" onclick="finSwitchTab('actividad')">Actividad</button>
         </div>
         <div class="period-pills">
@@ -425,6 +438,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <button class="btn btn-accent" onclick="finOpenForm('ingreso')">+ Nuevo ingreso</button>
         </div>
         <div id="ingresosWrap"></div>
+      </div>
+
+      <div class="panel" id="panel-fin-recurrentes">
+        <p style="font-size:12.5px;color:#888;margin-bottom:14px">Cada cuota se registra sola al llegar su fecha. Desde aquí puedes editar una serie, detenerla o deshacerla entera (borra también las cuotas ya registradas).</p>
+        <div id="recurrentesWrap"></div>
       </div>
 
       <div class="panel" id="panel-fin-actividad">
@@ -602,7 +620,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <input type="number" id="formRepeticiones" min="2" max="60" value="12" />
           </div>
         </div>
-        <p id="formRecurrenciaAyuda" hidden style="font-size:12px;margin-top:8px">Cada gasto se registrará automáticamente al llegar su fecha. La primera fecha cuenta como una repetición.</p>
+        <p id="formRecurrenciaAyuda" hidden style="font-size:12px;margin-top:8px">Cada cuota se registrará automáticamente al llegar su fecha (las futuras no cuentan todavía en los totales). La primera fecha cuenta como una repetición.</p>
       </div>
       <div class="field">
         <label class="field-label">Factura (PDF) — opcional</label>
@@ -613,12 +631,77 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <label class="field-label">Notas — opcional</label>
         <textarea id="formNotas" rows="2" placeholder="Detalle adicional..."></textarea>
       </div>
+      <p id="formSerieAviso" hidden style="font-size:12px;color:#92400e;margin-top:12px">Esta cuota es de una serie recurrente: aquí solo cambias esta cuota. Para cambiar la serie entera, usa la pestaña «Recurrentes».</p>
     </div>
     <div class="modal-foot">
       <button class="btn btn-ghost" style="flex:1" onclick="finCloseForm()">Cancelar</button>
       <button class="btn btn-primary" style="flex:2" id="formSaveBtn" onclick="finSaveForm()">Guardar</button>
     </div>
   </div>
+</div>
+
+<!-- MODAL: editar serie recurrente -->
+<div class="modal-overlay" id="serieModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-title" id="serieModalTitle">Editar recurrencia</div>
+      <button class="modal-close" onclick="finCloseSerie()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="serieAlertErr" class="alert alert-err"></div>
+      <div class="field">
+        <label class="field-label">Nombre</label>
+        <input type="text" id="serieNombre" />
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label class="field-label">Tipo</label>
+          <input type="text" id="serieTipo" list="tipoSuggestions" />
+        </div>
+        <div class="field">
+          <label class="field-label">Importe por cuota (€)</label>
+          <input type="text" inputmode="decimal" id="serieImporte" />
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label class="field-label">Fecha inicial</label>
+          <input type="date" id="serieFecha" />
+        </div>
+        <div class="field">
+          <label class="field-label">Frecuencia</label>
+          <select id="serieFrecuencia">
+            <option value="semanal">Semanal</option>
+            <option value="quincenal">Quincenal</option>
+            <option value="mensual">Mensual</option>
+            <option value="anual">Anual</option>
+          </select>
+        </div>
+      </div>
+      <p id="serieBloqueoAviso" hidden style="font-size:12px;color:#888;margin:-6px 0 14px">Ya hay cuotas registradas: la fecha inicial y la frecuencia no se pueden cambiar. Si te equivocaste, deshaz la serie y créala de nuevo.</p>
+      <div class="field">
+        <label class="field-label">Repeticiones en total</label>
+        <input type="number" id="serieRepeticiones" min="2" max="60" />
+      </div>
+      <div class="field">
+        <label class="field-label">Notas — opcional</label>
+        <textarea id="serieNotas" rows="2"></textarea>
+      </div>
+      <label id="serieAplicarWrap" style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;cursor:pointer">
+        <input type="checkbox" id="serieAplicar" style="width:auto" />
+        <span id="serieAplicarLabel">Aplicar también a las cuotas ya registradas</span>
+      </label>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" style="flex:1" onclick="finCloseSerie()">Cancelar</button>
+      <button class="btn btn-primary" style="flex:2" id="serieSaveBtn" onclick="finSaveSerie()">Guardar cambios</button>
+    </div>
+  </div>
+</div>
+
+<div class="fin-toast" id="finToast" role="status" aria-live="polite">
+  <span id="finToastText"></span>
+  <button type="button" id="finToastBtn" hidden>Deshacer</button>
 </div>
 
 <!-- MODAL: cliente (seguimiento) -->
@@ -1019,6 +1102,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   let finSelectedFile = null;
   let finRecurrenceId = null;
   let finRecurrenceUpload = null;
+  let recurrencias = [];
+  let recurrenciasError = false;
+  let finSerieEditando = null;
+  let finToastTimer = null;
+  const FIN_FRECUENCIAS = { semanal: 'Semanal', quincenal: 'Quincenal', mensual: 'Mensual', anual: 'Anual' };
 
   function finToday() {
     const parts = new Intl.DateTimeFormat('es-ES', {
@@ -1033,9 +1121,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     document.getElementById('ingresosWrap').innerHTML = loadingBlock();
     document.getElementById('actividadWrap').innerHTML = loadingBlock();
 
-    const [gRes, iRes] = await Promise.all([
+    document.getElementById('recurrentesWrap').innerHTML = loadingBlock();
+
+    const [gRes, iRes, rRes] = await Promise.all([
       db.rpc('finanzas_list_gastos'),
       db.rpc('finanzas_list_ingresos'),
+      db.rpc('finanzas_list_recurrencias'),
     ]);
 
     if (gRes.error || iRes.error) {
@@ -1046,6 +1137,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
     gastos = gRes.data || [];
     ingresos = iRes.data || [];
+    recurrenciasError = Boolean(rRes.error);
+    recurrencias = rRes.error ? [] : (rRes.data || []);
     finRenderAll();
   }
 
@@ -1076,6 +1169,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     finRenderStats();
     finRenderGastos();
     finRenderIngresos();
+    finRenderRecurrentes();
     finRenderActividad();
   }
 
@@ -1118,7 +1212,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <tbody>
         ${list.map(r => `
           <tr>
-            <td data-label="Nombre"><strong>${escHtml(r.nombre)}</strong>${r.notas ? `<div style="font-size:11.5px;color:#999;margin-top:2px">${escHtml(r.notas)}</div>` : ''}</td>
+            <td data-label="Nombre"><strong>${escHtml(r.nombre)}</strong>${r.recurrencia_id ? '<span class="rec-tag" title="Cuota de una serie recurrente">↻ Recurrente</span>' : ''}${r.notas ? `<div style="font-size:11.5px;color:#999;margin-top:2px">${escHtml(r.notas)}</div>` : ''}</td>
             <td data-label="Tipo"><span class="type-tag">${escHtml(r.tipo)}</span></td>
             <td data-label="Fecha">${fmtDate(r.fecha)}</td>
             <td data-label="Importe" class="${amountClass}">${sign}${fmtMoney(r.importe)}</td>
@@ -1210,6 +1304,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     document.getElementById('formFrecuencia').value = 'mensual';
     document.getElementById('formRepeticiones').value = 12;
     finToggleRecurrenteOpts();
+    document.getElementById('formSerieAviso').hidden = !(record && record.recurrencia_id && finEditingId);
 
     hideEl('formAlertErr');
     document.getElementById('formModal').classList.add('show');
@@ -1218,7 +1313,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   function finToggleRecurrenteOpts() {
     const checked = document.getElementById('formRecurrente').checked;
     document.getElementById('recurrenteOpts').style.display = checked ? 'grid' : 'none';
-    document.getElementById('formRecurrenciaAyuda').hidden = !checked || finFormTipo !== 'gasto';
+    document.getElementById('formRecurrenciaAyuda').hidden = !checked;
   }
 
   function finDuplicateRecord(tipo, record) {
@@ -1226,6 +1321,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     finEditingId = null;
     finEditingFacturaActual = null;
     finSelectedFile = null;
+    document.getElementById('formSerieAviso').hidden = true;
     document.getElementById('formModalTitle').textContent = 'Duplicar ' + (tipo === 'gasto' ? 'gasto' : 'ingreso');
     document.getElementById('formFecha').value = finToday();
     document.getElementById('formFile').value = '';
@@ -1269,8 +1365,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     const repeticiones = esRecurrente
       ? Math.max(2, Math.min(60, parseInt(document.getElementById('formRepeticiones').value, 10) || 2))
       : 1;
-    const programarGasto = esRecurrente && finFormTipo === 'gasto';
+    // Gastos e ingresos recurrentes se programan como una serie: cada cuota se
+    // registra al llegar su fecha y el mismo id evita duplicarla al reintentar.
+    const programarGasto = esRecurrente;
     const recurrenceId = programarGasto ? (finRecurrenceId ||= crypto.randomUUID()) : null;
+    const claseRecurrencia = finFormTipo;
 
     btn.disabled = true;
     btn.innerHTML = '<span class="spin"></span> Guardando...';
@@ -1307,10 +1406,17 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       };
 
       if (programarGasto) {
-        const { error } = await db.rpc('finanzas_programar_gasto', {
-          ...datos, p_id: recurrenceId, p_frecuencia: frecuencia, p_repeticiones: repeticiones,
+        const { error } = await db.rpc('finanzas_programar_recurrencia', {
+          ...datos, p_clase: claseRecurrencia, p_id: recurrenceId, p_frecuencia: frecuencia, p_repeticiones: repeticiones,
         });
         if (error) throw error;
+        finCloseForm();
+        await finLoadData();
+        finShowToast(
+          (claseRecurrencia === 'gasto' ? 'Gasto' : 'Ingreso') + ' recurrente programado.',
+          () => finDeshacerSerie(recurrenceId, false),
+        );
+        return;
       } else {
         const fnName = finFormTipo === 'gasto' ? 'finanzas_upsert_gasto' : 'finanzas_upsert_ingreso';
         for (let i = 0; i < repeticiones; i++) {
@@ -1339,6 +1445,173 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     const { error } = await db.rpc(fnName, { p_id: id });
     if (error) { alert('No se pudo eliminar: ' + error.message); return; }
     await finLoadData();
+  }
+
+  // ── Recurrencias (series de gastos e ingresos) ──
+  function finRenderRecurrentes() {
+    const wrap = document.getElementById('recurrentesWrap');
+    if (recurrenciasError) { wrap.innerHTML = emptyState('⚠️', 'No se pudieron cargar las recurrencias.'); return; }
+    if (!recurrencias.length) { wrap.innerHTML = emptyState('↻', 'No hay gastos ni ingresos recurrentes.'); return; }
+    wrap.innerHTML = `<table class="data-table">
+      <thead><tr>
+        <th>Nombre</th><th>Frecuencia</th><th>Importe</th><th>Cuotas</th><th>Próxima</th><th>Estado</th><th></th>
+      </tr></thead>
+      <tbody>
+        ${recurrencias.map(r => {
+          const esGasto = r.clase === 'gasto';
+          const estado = r.proxima_fecha
+            ? '<span class="type-tag badge-activo">Activa</span>'
+            : (r.detenida_at && r.registradas < r.repeticiones
+              ? '<span class="type-tag badge-pausado">Detenida</span>'
+              : '<span class="type-tag">Terminada</span>');
+          const pausaBtn = r.proxima_fecha
+            ? `<button class="icon-btn" title="Detener (conserva las cuotas registradas)" aria-label="Detener" onclick="finDetenerSerie('${r.id}')">⏸️</button>`
+            : (r.detenida_at && r.registradas < r.repeticiones
+              ? `<button class="icon-btn" title="Reanudar" aria-label="Reanudar" onclick="finReanudarSerie('${r.id}')">▶️</button>`
+              : '');
+          return `<tr>
+            <td data-label="Nombre"><strong>${escHtml(r.nombre)}</strong>
+              <div class="rec-sub">${esGasto ? 'Gasto' : 'Ingreso'} · ${escHtml(r.tipo)} · ${escHtml(r.creado_por_nombre || r.creado_por_email || '—')}</div></td>
+            <td data-label="Frecuencia">${FIN_FRECUENCIAS[r.frecuencia] || escHtml(r.frecuencia)}</td>
+            <td data-label="Importe" class="${esGasto ? 'amount-gasto' : 'amount-ingreso'}">${esGasto ? '-' : '+'}${fmtMoney(r.importe)}</td>
+            <td data-label="Cuotas">${r.registradas} de ${r.repeticiones}</td>
+            <td data-label="Próxima">${r.proxima_fecha ? fmtDate(r.proxima_fecha) : '—'}</td>
+            <td data-label="Estado">${estado}</td>
+            <td data-label="">
+              <div class="row-actions">
+                <button class="icon-btn" title="Editar serie" aria-label="Editar serie" onclick="finOpenSerie('${r.id}')">✏️</button>
+                ${pausaBtn}
+                <button class="icon-btn" title="Deshacer: borra la serie y sus cuotas registradas" aria-label="Deshacer serie" onclick="finDeshacerSerie('${r.id}', true)">↩️</button>
+              </div>
+            </td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>`;
+  }
+
+  function finOpenSerie(id) {
+    const r = recurrencias.find(x => x.id === id);
+    if (!r) return;
+    finSerieEditando = r;
+    const bloqueada = r.registradas > 0;
+    document.getElementById('serieModalTitle').textContent = 'Editar ' + (r.clase === 'gasto' ? 'gasto' : 'ingreso') + ' recurrente';
+    document.getElementById('serieNombre').value = r.nombre;
+    document.getElementById('serieTipo').value = r.tipo;
+    document.getElementById('serieImporte').value = r.importe;
+    document.getElementById('serieFecha').value = r.fecha_inicio;
+    document.getElementById('serieFrecuencia').value = r.frecuencia;
+    document.getElementById('serieFecha').disabled = bloqueada;
+    document.getElementById('serieFrecuencia').disabled = bloqueada;
+    document.getElementById('serieBloqueoAviso').hidden = !bloqueada;
+    const reps = document.getElementById('serieRepeticiones');
+    reps.value = r.repeticiones;
+    reps.min = Math.max(2, r.registradas);
+    document.getElementById('serieNotas').value = r.notas || '';
+    document.getElementById('serieAplicar').checked = false;
+    document.getElementById('serieAplicarWrap').style.display = bloqueada ? 'flex' : 'none';
+    document.getElementById('serieAplicarLabel').textContent = r.registradas === 1
+      ? 'Aplicar también a la cuota ya registrada'
+      : `Aplicar también a las ${r.registradas} cuotas ya registradas`;
+    hideEl('serieAlertErr');
+    document.getElementById('serieModal').classList.add('show');
+  }
+
+  function finCloseSerie() {
+    document.getElementById('serieModal').classList.remove('show');
+    finSerieEditando = null;
+  }
+
+  async function finSaveSerie() {
+    const r = finSerieEditando;
+    const btn = document.getElementById('serieSaveBtn');
+    if (!r || btn.disabled) return;
+    const nombre = document.getElementById('serieNombre').value.trim();
+    const tipo = document.getElementById('serieTipo').value.trim();
+    const importe = finEvalMathExpression(document.getElementById('serieImporte').value);
+    const repeticiones = parseInt(document.getElementById('serieRepeticiones').value, 10);
+    if (!nombre || !tipo || isNaN(importe) || importe < 0) {
+      showErr('serieAlertErr', 'Completa nombre, tipo e importe.');
+      return;
+    }
+    if (!(repeticiones >= Math.max(2, r.registradas) && repeticiones <= 60)) {
+      showErr('serieAlertErr', `Las repeticiones deben estar entre ${Math.max(2, r.registradas)} y 60.`);
+      return;
+    }
+    const bloqueada = r.registradas > 0;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spin"></span> Guardando...';
+    hideEl('serieAlertErr');
+    try {
+      const { error } = await db.rpc('finanzas_update_recurrencia', {
+        p_id: r.id,
+        p_nombre: nombre,
+        p_tipo: tipo,
+        p_importe: importe,
+        p_notas: document.getElementById('serieNotas').value.trim() || null,
+        p_repeticiones: repeticiones,
+        p_fecha: bloqueada ? null : document.getElementById('serieFecha').value || null,
+        p_frecuencia: bloqueada ? null : document.getElementById('serieFrecuencia').value,
+        p_aplicar_registradas: bloqueada && document.getElementById('serieAplicar').checked,
+      });
+      if (error) throw error;
+      finCloseSerie();
+      await finLoadData();
+      finShowToast('Recurrencia actualizada.');
+    } catch (err) {
+      showErr('serieAlertErr', err.message || 'No se pudo guardar.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Guardar cambios';
+    }
+  }
+
+  async function finDetenerSerie(id) {
+    const { error } = await db.rpc('finanzas_detener_recurrencia', { p_id: id });
+    if (error) { alert('No se pudo detener: ' + error.message); return; }
+    await finLoadData();
+    finShowToast('Recurrencia detenida. Las cuotas registradas se conservan.', () => finReanudarSerie(id));
+  }
+
+  async function finReanudarSerie(id) {
+    const { error } = await db.rpc('finanzas_reanudar_recurrencia', { p_id: id });
+    if (error) { alert('No se pudo reanudar: ' + error.message); return; }
+    await finLoadData();
+    finShowToast('Recurrencia reanudada.');
+  }
+
+  async function finDeshacerSerie(id, confirmar) {
+    const r = recurrencias.find(x => x.id === id);
+    if (confirmar) {
+      const cuotas = r ? r.registradas : 0;
+      const detalle = cuotas
+        ? `Se borrarán también las ${cuotas} cuota${cuotas === 1 ? '' : 's'} ya registrada${cuotas === 1 ? '' : 's'}.`
+        : 'Todavía no hay cuotas registradas.';
+      if (!confirm(`¿Deshacer la recurrencia «${r ? r.nombre : ''}»? ${detalle} Esta acción no se puede deshacer.`)) return;
+    }
+    const { data, error } = await db.rpc('finanzas_eliminar_recurrencia', { p_id: id });
+    if (error) { alert('No se pudo deshacer: ' + error.message); return; }
+    const rutas = (data || []).map(x => (typeof x === 'string' ? x : Object.values(x)[0])).filter(Boolean);
+    if (rutas.length) await db.storage.from('finanzas-facturas').remove(rutas);
+    await finLoadData();
+    finShowToast('Recurrencia deshecha.');
+  }
+
+  function finShowToast(texto, onUndo) {
+    const toast = document.getElementById('finToast');
+    const btn = document.getElementById('finToastBtn');
+    document.getElementById('finToastText').textContent = texto;
+    btn.hidden = !onUndo;
+    btn.disabled = false;
+    btn.onclick = onUndo ? async () => {
+      btn.disabled = true;
+      clearTimeout(finToastTimer);
+      toast.classList.remove('show');
+      await onUndo();
+    } : null;
+    toast.classList.add('show');
+    clearTimeout(finToastTimer);
+    finToastTimer = setTimeout(() => toast.classList.remove('show'), onUndo ? 10000 : 4000);
   }
 
   async function finViewFactura(path) {

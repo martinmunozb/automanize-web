@@ -1,5 +1,13 @@
 # CRM releases
 
+## Panel interno: ingresos recurrentes por vencimiento — 30 noviembre 2026
+
+Solo cambia `panel-interno.html` (y docs/tests/SQL); la release del CRM
+`crm-seendy-reconexion-modal-20261128` queda intacta. Los ingresos recurrentes
+se programan como los gastos y la pestaña «Recurrentes» permite editar,
+detener/reanudar y deshacer series. Requiere aplicar antes
+`ops/sql/finanzas-recurrencias-ingresos.sql`. Ver `panel-interno-finanzas.md`.
+
 ## Ventana de reconexión de Seendy — 28 noviembre 2026
 
 `crm-seendy-reconexion-modal-20261128`, fuente app `68a8b20`. El botón del
