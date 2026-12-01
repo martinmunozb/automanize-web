@@ -1,5 +1,14 @@
 # CRM releases
 
+## Vista agrupada con bloques arriba — 1 diciembre 2026
+
+`crm-invicta-agrupada-pestanas-20261201`, fuente app `cacb5bf` (#145, sobre
+#144). La vista **Agrupada** de InvictaRent deja de usar el menú lateral: los
+bloques van en una barra superior con buscador, feedback y menú de cuenta, y
+las pestañas del bloque en la cabecera (en móvil, en una fila propia). Clásica
+y Por áreas no cambian. Seendy `68a8b20` y los recursos históricos se
+conservan. Sin rutas, permisos ni migraciones nuevas.
+
 ## Vista agrupada de InvictaRent — 1 diciembre 2026
 
 `crm-invicta-agrupada-20261201`, fuente app `f57313a` (#144). Añade
