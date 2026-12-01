@@ -1,5 +1,17 @@
 # CRM releases
 
+## Apariencia de InvictaRent — 1 diciembre 2026
+
+`crm-invicta-apariencia-20261201`, fuente app `7320de4`. Añade el selector
+**Vista por áreas** en **Perfil → Configuración → Apariencia** a los usuarios
+de InvictaRent. La vista clásica es la inicial. La elección se guarda por
+usuario en el navegador. El alcance se comprobó con perfiles sintéticos de
+InvictaRent y de otra empresa, en escritorio y móvil.
+
+La release conserva el HTML y la fuente de Seendy `68a8b20`, además de los
+recursos históricos. El cambio no introduce rutas HTTP, cambios de permisos
+ni migraciones. Las consultas y vías que utiliza el CRM se mantienen.
+
 ## Panel interno: ingresos recurrentes por vencimiento — 30 noviembre 2026
 
 Solo cambia `panel-interno.html` (y docs/tests/SQL); la release del CRM
