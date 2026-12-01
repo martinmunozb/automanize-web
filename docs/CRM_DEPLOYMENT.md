@@ -12,6 +12,13 @@ La release conserva el HTML y la fuente de Seendy `68a8b20`, además de los
 recursos históricos. El cambio no introduce rutas HTTP, cambios de permisos
 ni migraciones. Las consultas y vías que utiliza el CRM se mantienen.
 
+Publicada y verificada en `https://automanize.com/app/` desde el runtime
+`1e82838`. Coincidieron los 273 hashes en el origen y en el dominio público,
+con cuatro documentos HTML comprobados tras retirar la inyección de Cloudflare.
+El inicio de sesión público abrió sin errores. Se verificaron `no-cache`,
+`noindex` y los 404 de archivos internos y mapas de código. Copia privada de
+las entradas anteriores en `/var/backups/automanize/crm-invicta-apariencia-20261201`.
+
 ## Panel interno: ingresos recurrentes por vencimiento — 30 noviembre 2026
 
 Solo cambia `panel-interno.html` (y docs/tests/SQL); la release del CRM
