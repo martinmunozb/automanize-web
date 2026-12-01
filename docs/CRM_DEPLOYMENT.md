@@ -1,5 +1,11 @@
 # CRM releases
 
+## Vista agrupada: textos más grandes — 1 diciembre 2026
+
+`crm-invicta-agrupada-textos-20261201`: mismo cambio que la release anterior
+con la barra de bloques y las pestañas de la vista Agrupada más grandes
+(fuente app rama `feat/invictarent-agrupada-pestanas`, #145). Nada más cambia.
+
 ## Vista agrupada con bloques arriba — 1 diciembre 2026
 
 `crm-invicta-agrupada-pestanas-20261201`, fuente app `cacb5bf` (#145, sobre
