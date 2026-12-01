@@ -1,5 +1,17 @@
 # CRM releases
 
+## Vista agrupada de InvictaRent — 1 diciembre 2026
+
+`crm-invicta-agrupada-20261201`, fuente app `f57313a` (#144). Añade
+**Agrupada** como tercera opción en **Perfil → Configuración → Apariencia →
+Vista del CRM** para InvictaRent. Se conservan las preferencias clásicas
+y por áreas. Los seis bloques usan los paneles habilitados para la cuenta.
+
+Preparada sobre `crm-invicta-apariencia-20261201`. Se conserva la entrada de
+Seendy y su fuente `68a8b20`, junto con todos los recursos históricos. Usa
+las mismas rutas, permisos y familias de acceso a datos del CRM. No hay
+migraciones ni instalador nuevo.
+
 ## Apariencia de InvictaRent — 1 diciembre 2026
 
 `crm-invicta-apariencia-20261201`, fuente app `7320de4`. Añade el selector
