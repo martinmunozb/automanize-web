@@ -1,5 +1,21 @@
 # CRM releases
 
+## Gastos y Resumen propio — 2 diciembre 2026
+
+Activa en `https://automanize.com/app/` como `crm-gastos-resumen-20261202`,
+fuente `2cac8245150ab92155f7a161e9490df1383447fd`. Conserva la navegación
+agrupada de la release anterior y la entrada de Seendy.
+
+Gastos ofrece selección por mes o año, filtros por tipo, acciones por fila
+y revisión del prorrateo en cada inmueble. Resumen propio muestra la
+comparativa de ingresos y gastos y aclara el criterio de efectivo en el PDF.
+La migración de pago automático se aplicó antes de publicar y el cron quedó
+programado cada 15 minutos. Cada empresa decide si habilitar su regla.
+
+Se verificaron los 437 archivos del manifiesto en el origen y los 47 recursos
+nuevos, las dos entradas del CRM y Seendy por HTTPS. Respaldo de las entradas
+para reversión: `/var/backups/automanize/gastos-resumen-20261202/web-before.tar.gz`.
+
 ## Vista agrupada: textos más grandes — 1 diciembre 2026
 
 `crm-invicta-agrupada-textos-20261201`: mismo cambio que la release anterior
