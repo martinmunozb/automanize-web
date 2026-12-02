@@ -507,3 +507,12 @@ Release `crm-bancos-20261123`, app source `d56b1e3bda2e51d2c829910d3d61e2f547a49
 (`puedeUsarBancos`, hoy la empresa propia); el backend aplica la misma lista con
 `BANKING_TENANT_IDS`. Sin cambios de base de datos en esta publicación (028/029 ya
 estaban). La rama web `deploy/banking-real-test-20261120` queda superada.
+
+## Igdrasil Sandbox para InvictaRent — 2 diciembre 2026
+
+Activa como `crm-igdrasil-invicta-20261202`, fuente `95a0d62` (app rama
+`chore/crm-igdrasil-invicta-20261202` = `2cac824` + Igdrasil). En InvictaRent,
+Finanzas → Bancos muestra Igdrasil Sandbox contra `backend.automanize.com`
+(imagen `automanize-backend:igdrasil-invicta-20261202`, solo ese tenant).
+Conserva la vista Agrupada. Copia previa en
+`/var/backups/automanize/igdrasil-invicta-20261202/web-before.tar.gz`.
