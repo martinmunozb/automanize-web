@@ -1,5 +1,14 @@
 # CRM releases
 
+## Modo oscuro en Resumen propio, Gastos y Gmail — 3 diciembre 2026
+
+`crm-modo-oscuro-20261203`, fuente app `7a7334809e310963dd01e6d277c108936dfc1b3d`
+(`crm-formulario-variantes-20261203` + automanize-app#148). Las reglas oscuras de
+Resumen propio, Gastos por inmueble y el detalle financiero usaban `.dark`, pero la
+app marca el tema con `:root[data-theme='dark']`; Gmail no tenía variantes `dark:`.
+Solo CSS/clases. Cambian `index.html`, `renderer-web.html` y recursos con hash;
+`seendy.html` y los recursos anteriores se conservan.
+
 ## Formulario general y formularios de piso — 3 diciembre 2026
 
 `crm-formulario-variantes-20261203`, fuente app `03207331797c34982cc97e63c3817b945b754985`
