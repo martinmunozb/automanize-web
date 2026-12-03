@@ -1,5 +1,16 @@
 # CRM releases
 
+## Enlace de inmueble en Interesados — 3 diciembre 2026
+
+`crm-interesados-enlace-20261203`, fuente app `1a2e31f681ae255a174a9201e0c11b0454f097e0`
+(`crm-gmail-idealista-20261203` + el arreglo). Sustituye a esa release antes de
+publicarse: se publican las dos cosas juntas sobre `crm-igdrasil-revisiones-20261203`.
+En «Copiar enlace» de Interesados, las unidades que el formulario público no
+reconoce (fuera de `inmuebles_disponibles`: alquiladas, reservadas, pisos de
+referencia) salen al final y desactivadas. Antes se copiaban, el formulario
+descartaba la habitación en silencio y el gestor recibía el aviso genérico en vez
+de «Nuevo candidato para una vivienda». `seendy.html` no cambia.
+
 ## Gmail: facturas e Idealista — 3 diciembre 2026
 
 `crm-gmail-idealista-20261203`, fuente app `d12714203e6589a2db60c1544f9debd2b9b4187a` (`2163672`, release
