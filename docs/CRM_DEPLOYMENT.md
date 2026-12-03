@@ -1,5 +1,17 @@
 # CRM releases
 
+## Gmail: facturas e Idealista — 3 diciembre 2026
+
+`crm-gmail-idealista-20261203`, fuente app `d12714203e6589a2db60c1544f9debd2b9b4187a` (`2163672`, release
+`crm-igdrasil-revisiones-20261203` en vivo, + rama `feat/gmail-idealista-panel`).
+El panel «Facturas de Gmail» pasa a «Gmail: facturas e Idealista» con dos
+secciones. Facturas tiene recuentos por estado que filtran la bandeja. Idealista
+muestra recuentos de 30 días y la lista de avisos con el resultado del WhatsApp.
+Usa la RPC `panel_correo_resumen()` (automanize-backend
+`sql/20261203_panel_correo_resumen.sql`, aplicada antes de publicar). Solo
+cambian `index.html`, `renderer-web.html` y 43 recursos nuevos. Seendy y los
+recursos anteriores se conservan.
+
 ## Gastos y Resumen propio — 2 diciembre 2026
 
 Activa en `https://automanize.com/app/` como `crm-gastos-resumen-20261202`,
