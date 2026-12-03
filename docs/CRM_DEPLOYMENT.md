@@ -1,5 +1,15 @@
 # CRM releases
 
+## Formulario general y formularios de piso — 3 diciembre 2026
+
+`crm-formulario-variantes-20261203`, fuente app `03207331797c34982cc97e63c3817b945b754985`
+(`crm-interesados-enlace-20261203` + rama `feat/formulario-variantes`). En
+Interesados → Preguntas del formulario se elige el formulario general o uno de
+piso: todos los pisos, por propietario o piso/habitación. Accesos desde la ficha
+del inmueble y la del propietario. Publicada junto a `formulario.html`, que carga
+el formulario propio con `?i=`. Migración `sql_formulario_variantes.sql`
+(automanize-app) aplicada antes de publicar. `seendy.html` solo cambia hashes.
+
 ## Enlace de inmueble en Interesados — 3 diciembre 2026
 
 `crm-interesados-enlace-20261203`, fuente app `1a2e31f681ae255a174a9201e0c11b0454f097e0`
