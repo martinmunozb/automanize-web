@@ -1,5 +1,18 @@
 # CRM releases
 
+## Enlaces de fotos de inmuebles — 6 diciembre 2026
+
+`crm-fotos-enlace-20261206`, fuente app `b657692`, aplica el permiso de
+lector por enlace en la subcarpeta Fotos de pisos, pisos de referencia y
+habitaciones. El selector de adjuntos de gastos deja disponibles las carpetas
+privadas y excluye Fotos. La entrega conserva los recursos con hash de la
+versión anterior y utiliza las mismas rutas y controles de sesión.
+
+El backend `automanize-backend:fotos-enlace-20261206` está activo y aplica el
+permiso durante la creación automática. En Drive se repararon seis carpetas
+de InvictaRent. En los seis casos se comprobó sin sesión la lectura de Fotos
+y la solicitud de acceso para su carpeta principal y su documentación.
+
 ## Modo oscuro en Resumen propio, Gastos y Gmail — 3 diciembre 2026
 
 `crm-modo-oscuro-20261203`, fuente app `7a7334809e310963dd01e6d277c108936dfc1b3d`
