@@ -13,6 +13,13 @@ permiso durante la creación automática. En Drive se repararon seis carpetas
 de InvictaRent. En los seis casos se comprobó sin sesión la lectura de Fotos
 y la solicitud de acceso para su carpeta principal y su documentación.
 
+Activa en web el 06/12/2026. Se verificaron los 118 recursos en el origen y por
+HTTPS, con la normalización habitual de la inyección de Cloudflare en HTML.
+También se comprobaron las denegaciones HTTP y el permiso de una carpeta
+temporal recién creada con el Drive de una empresa. Copia de la publicación
+anterior en `/var/backups/automanize/crm-fotos-enlace-20261206T095439Z`.
+El renderer de escritorio compiló. No se publicó instalador.
+
 ## Modo oscuro en Resumen propio, Gastos y Gmail — 3 diciembre 2026
 
 `crm-modo-oscuro-20261203`, fuente app `7a7334809e310963dd01e6d277c108936dfc1b3d`
