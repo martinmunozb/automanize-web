@@ -1,7 +1,7 @@
 {
-  "id": "crm-test-bancos-20261208",
-  "createdAt": "2026-12-08T16:33:34.210Z",
-  "sourceCommit": "f37afa1a651465492aed8b5bba76ffd1ed39f130",
+  "id": "crm-test-seendy-multicanal-20261208",
+  "createdAt": "2026-12-08T16:46:33.645Z",
+  "sourceCommit": "919b730f2f09218aeebfdf90e3e75366c9e2161a",
   "entry": "assets/renderer-web-DMY_z8XZ.js",
   "documents": [
     "renderer-web.html",
@@ -365,12 +365,12 @@
       "sha256": "d82ffeb7f49d35db8f15b5f709783d7a6f1f96a3cee78c0ecf070b31284228c1"
     },
     {
-      "path": "assets/seendy-D9AziaNw.css",
-      "sha256": "1de8a9a6fb84b67759f23927f75e4009bbba3daf0ca503db9b23d251b38b8dc3"
+      "path": "assets/seendy-BX6KUTdw.js",
+      "sha256": "8dbaca1c628a31c00cd1a4b91f270504061c96e5c5e2b082bcc67c70912bece5"
     },
     {
-      "path": "assets/seendy-Df7lxQjL.js",
-      "sha256": "f9d17555ac79baa22d5d4e76547fbcf523a30b313fe32f8ae0c8bcfce2f00cb8"
+      "path": "assets/seendy-D9AziaNw.css",
+      "sha256": "1de8a9a6fb84b67759f23927f75e4009bbba3daf0ca503db9b23d251b38b8dc3"
     },
     {
       "path": "assets/supabase-3lT_Rb4s.js",
@@ -446,7 +446,7 @@
     },
     {
       "path": "seendy.html",
-      "sha256": "887b393934c5e4d5d6f1ebae6b3c04c8d576c4bd9778dd25cf4f9b13581530ba"
+      "sha256": "ed4b2ac878516387102421ef6accc5eaf4bc61dec42e99100434aea8de225880"
     },
     {
       "path": "seendy/chat-doodles.svg",
