@@ -1,7 +1,7 @@
 {
-  "id": "crm-test-seendy-multicanal-20261208",
-  "createdAt": "2026-12-08T16:46:33.645Z",
-  "sourceCommit": "919b730f2f09218aeebfdf90e3e75366c9e2161a",
+  "id": "crm-test-seendy-otro-numero-20261208",
+  "createdAt": "2026-12-08T16:48:07.662Z",
+  "sourceCommit": "3225e043f7a8e550ec1dbc71d3b51896958c5f17",
   "entry": "assets/renderer-web-DMY_z8XZ.js",
   "documents": [
     "renderer-web.html",
@@ -365,8 +365,8 @@
       "sha256": "d82ffeb7f49d35db8f15b5f709783d7a6f1f96a3cee78c0ecf070b31284228c1"
     },
     {
-      "path": "assets/seendy-BX6KUTdw.js",
-      "sha256": "8dbaca1c628a31c00cd1a4b91f270504061c96e5c5e2b082bcc67c70912bece5"
+      "path": "assets/seendy-B8Xi5JFg.js",
+      "sha256": "1b7d3b3ff9e397d4b46a727d8650ab7e87a35dfd752d42f53d712ba5cebba8ac"
     },
     {
       "path": "assets/seendy-D9AziaNw.css",
@@ -446,7 +446,7 @@
     },
     {
       "path": "seendy.html",
-      "sha256": "ed4b2ac878516387102421ef6accc5eaf4bc61dec42e99100434aea8de225880"
+      "sha256": "3e6fcd8998d7bad5e378c2d102ef2f83d607071a7a36e842a05d406950438b79"
     },
     {
       "path": "seendy/chat-doodles.svg",
