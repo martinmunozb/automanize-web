@@ -1,7 +1,7 @@
 {
-  "id": "crm-test-seendy-otro-numero-20261208",
-  "createdAt": "2026-12-08T16:48:07.662Z",
-  "sourceCommit": "3225e043f7a8e550ec1dbc71d3b51896958c5f17",
+  "id": "crm-test-seendy-numero-por-chat-20261209",
+  "createdAt": "2026-12-08T23:42:42.443Z",
+  "sourceCommit": "55f12bcd857272909de78391f8fd15920dfe281b",
   "entry": "assets/renderer-web-DMY_z8XZ.js",
   "documents": [
     "renderer-web.html",
@@ -365,12 +365,12 @@
       "sha256": "d82ffeb7f49d35db8f15b5f709783d7a6f1f96a3cee78c0ecf070b31284228c1"
     },
     {
-      "path": "assets/seendy-B8Xi5JFg.js",
-      "sha256": "1b7d3b3ff9e397d4b46a727d8650ab7e87a35dfd752d42f53d712ba5cebba8ac"
-    },
-    {
       "path": "assets/seendy-D9AziaNw.css",
       "sha256": "1de8a9a6fb84b67759f23927f75e4009bbba3daf0ca503db9b23d251b38b8dc3"
+    },
+    {
+      "path": "assets/seendy-VIOgrx13.js",
+      "sha256": "cabc5b6da3ea65b90774e80d69f1af24a648f69e2e954f621421aef0faae5a85"
     },
     {
       "path": "assets/supabase-3lT_Rb4s.js",
@@ -446,7 +446,7 @@
     },
     {
       "path": "seendy.html",
-      "sha256": "3e6fcd8998d7bad5e378c2d102ef2f83d607071a7a36e842a05d406950438b79"
+      "sha256": "1db3b595c1ec0f0f31ea69e6b6602fe343c20168544806d8f8a70fbb4913ce37"
     },
     {
       "path": "seendy/chat-doodles.svg",
