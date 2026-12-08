@@ -1,5 +1,254 @@
 # CRM releases
 
+## Enlaces de fotos de inmuebles — 6 diciembre 2026
+
+`crm-fotos-enlace-20261206`, fuente app `b657692`, aplica el permiso de
+lector por enlace en la subcarpeta Fotos de pisos, pisos de referencia y
+habitaciones. El selector de adjuntos de gastos deja disponibles las carpetas
+privadas y excluye Fotos. La entrega conserva los recursos con hash de la
+versión anterior y utiliza las mismas rutas y controles de sesión.
+
+El backend `automanize-backend:fotos-enlace-20261206` está activo y aplica el
+permiso durante la creación automática. En Drive se repararon seis carpetas
+de InvictaRent. En los seis casos se comprobó sin sesión la lectura de Fotos
+y la solicitud de acceso para su carpeta principal y su documentación.
+
+Activa en web el 06/12/2026. Se verificaron los 118 recursos en el origen y por
+HTTPS, con la normalización habitual de la inyección de Cloudflare en HTML.
+También se comprobaron las denegaciones HTTP y el permiso de una carpeta
+temporal recién creada con el Drive de una empresa. Copia de la publicación
+anterior en `/var/backups/automanize/crm-fotos-enlace-20261206T095439Z`.
+El renderer de escritorio compiló. No se publicó instalador.
+
+## Modo oscuro en Resumen propio, Gastos y Gmail — 3 diciembre 2026
+
+`crm-modo-oscuro-20261203`, fuente app `7a7334809e310963dd01e6d277c108936dfc1b3d`
+(`crm-formulario-variantes-20261203` + automanize-app#148). Las reglas oscuras de
+Resumen propio, Gastos por inmueble y el detalle financiero usaban `.dark`, pero la
+app marca el tema con `:root[data-theme='dark']`; Gmail no tenía variantes `dark:`.
+Solo CSS/clases. Cambian `index.html`, `renderer-web.html` y recursos con hash;
+`seendy.html` y los recursos anteriores se conservan.
+
+## Formulario general y formularios de piso — 3 diciembre 2026
+
+`crm-formulario-variantes-20261203`, fuente app `03207331797c34982cc97e63c3817b945b754985`
+(`crm-interesados-enlace-20261203` + rama `feat/formulario-variantes`). En
+Interesados → Preguntas del formulario se elige el formulario general o uno de
+piso: todos los pisos, por propietario o piso/habitación. Accesos desde la ficha
+del inmueble y la del propietario. Publicada junto a `formulario.html`, que carga
+el formulario propio con `?i=`. Migración `sql_formulario_variantes.sql`
+(automanize-app) aplicada antes de publicar. `seendy.html` solo cambia hashes.
+
+## Enlace de inmueble en Interesados — 3 diciembre 2026
+
+`crm-interesados-enlace-20261203`, fuente app `1a2e31f681ae255a174a9201e0c11b0454f097e0`
+(`crm-gmail-idealista-20261203` + el arreglo). Sustituye a esa release antes de
+publicarse: se publican las dos cosas juntas sobre `crm-igdrasil-revisiones-20261203`.
+En «Copiar enlace» de Interesados, las unidades que el formulario público no
+reconoce (fuera de `inmuebles_disponibles`: alquiladas, reservadas, pisos de
+referencia) salen al final y desactivadas. Antes se copiaban, el formulario
+descartaba la habitación en silencio y el gestor recibía el aviso genérico en vez
+de «Nuevo candidato para una vivienda». `seendy.html` no cambia.
+
+## Gmail: facturas e Idealista — 3 diciembre 2026
+
+`crm-gmail-idealista-20261203`, fuente app `d12714203e6589a2db60c1544f9debd2b9b4187a` (`2163672`, release
+`crm-igdrasil-revisiones-20261203` en vivo, + rama `feat/gmail-idealista-panel`).
+El panel «Facturas de Gmail» pasa a «Gmail: facturas e Idealista» con dos
+secciones. Facturas tiene recuentos por estado que filtran la bandeja. Idealista
+muestra recuentos de 30 días y la lista de avisos con el resultado del WhatsApp.
+Usa la RPC `panel_correo_resumen()` (automanize-backend
+`sql/20261203_panel_correo_resumen.sql`, aplicada antes de publicar). Solo
+cambian `index.html`, `renderer-web.html` y 43 recursos nuevos. Seendy y los
+recursos anteriores se conservan.
+
+## Gastos y Resumen propio — 2 diciembre 2026
+
+Activa en `https://automanize.com/app/` como `crm-gastos-resumen-20261202`,
+fuente `2cac8245150ab92155f7a161e9490df1383447fd`. Conserva la navegación
+agrupada de la release anterior y la entrada de Seendy.
+
+Gastos ofrece selección por mes o año, filtros por tipo, acciones por fila
+y revisión del prorrateo en cada inmueble. Resumen propio muestra la
+comparativa de ingresos y gastos y aclara el criterio de efectivo en el PDF.
+La migración de pago automático se aplicó antes de publicar y el cron quedó
+programado cada 15 minutos. Cada empresa decide si habilitar su regla.
+
+Se verificaron los 437 archivos del manifiesto en el origen y los 47 recursos
+nuevos, las dos entradas del CRM y Seendy por HTTPS. Respaldo de las entradas
+para reversión: `/var/backups/automanize/gastos-resumen-20261202/web-before.tar.gz`.
+
+## Vista agrupada: textos más grandes — 1 diciembre 2026
+
+`crm-invicta-agrupada-textos-20261201`: mismo cambio que la release anterior
+con la barra de bloques y las pestañas de la vista Agrupada más grandes
+(fuente app rama `feat/invictarent-agrupada-pestanas`, #145). Nada más cambia.
+
+## Vista agrupada con bloques arriba — 1 diciembre 2026
+
+`crm-invicta-agrupada-pestanas-20261201`, fuente app `cacb5bf` (#145, sobre
+#144). La vista **Agrupada** de InvictaRent deja de usar el menú lateral: los
+bloques van en una barra superior con buscador, feedback y menú de cuenta, y
+las pestañas del bloque en la cabecera (en móvil, en una fila propia). Clásica
+y Por áreas no cambian. Seendy `68a8b20` y los recursos históricos se
+conservan. Sin rutas, permisos ni migraciones nuevas.
+
+## Vista agrupada de InvictaRent — 1 diciembre 2026
+
+`crm-invicta-agrupada-20261201`, fuente app `f57313a` (#144). Añade
+**Agrupada** como tercera opción en **Perfil → Configuración → Apariencia →
+Vista del CRM** para InvictaRent. Se conservan las preferencias clásicas
+y por áreas. Los seis bloques usan los paneles habilitados para la cuenta.
+
+Preparada sobre `crm-invicta-apariencia-20261201`. Se conserva la entrada de
+Seendy y su fuente `68a8b20`, junto con todos los recursos históricos. Usa
+las mismas rutas, permisos y familias de acceso a datos del CRM. No hay
+migraciones ni instalador nuevo.
+
+## Apariencia de InvictaRent — 1 diciembre 2026
+
+`crm-invicta-apariencia-20261201`, fuente app `7320de4`. Añade el selector
+**Vista por áreas** en **Perfil → Configuración → Apariencia** a los usuarios
+de InvictaRent. La vista clásica es la inicial. La elección se guarda por
+usuario en el navegador. El alcance se comprobó con perfiles sintéticos de
+InvictaRent y de otra empresa, en escritorio y móvil.
+
+La release conserva el HTML y la fuente de Seendy `68a8b20`, además de los
+recursos históricos. El cambio no introduce rutas HTTP, cambios de permisos
+ni migraciones. Las consultas y vías que utiliza el CRM se mantienen.
+
+Publicada y verificada en `https://automanize.com/app/` desde el runtime
+`1e82838`. Coincidieron los 273 hashes en el origen y en el dominio público,
+con cuatro documentos HTML comprobados tras retirar la inyección de Cloudflare.
+El inicio de sesión público abrió sin errores. Se verificaron `no-cache`,
+`noindex` y los 404 de archivos internos y mapas de código. Copia privada de
+las entradas anteriores en `/var/backups/automanize/crm-invicta-apariencia-20261201`.
+
+## Panel interno: ingresos recurrentes por vencimiento — 30 noviembre 2026
+
+Solo cambia `panel-interno.html` (y docs/tests/SQL); la release del CRM
+`crm-seendy-reconexion-modal-20261128` queda intacta. Los ingresos recurrentes
+se programan como los gastos y la pestaña «Recurrentes» permite editar,
+detener/reanudar y deshacer series. Requiere aplicar antes
+`ops/sql/finanzas-recurrencias-ingresos.sql`. Ver `panel-interno-finanzas.md`.
+
+## Ventana de reconexión de Seendy — 28 noviembre 2026
+
+`crm-seendy-reconexion-modal-20261128`, fuente app `68a8b20`. El botón del
+menú del espacio y el de la fila del número muestran un diálogo aunque la
+pantalla de conexión ya esté abierta. La preparación y el botón de Meta
+quedan dentro del diálogo. La release conserva las entradas del CRM,
+los assets históricos y la API existente.
+
+## Botón de renovación de Seendy — 28 noviembre 2026
+
+`crm-seendy-reconexion-20261128`, fuente app `246747c`, abre el asistente desde
+«Renovar permiso con Meta» y enfoca el paso de preparación. La ventana oficial
+se abre después de confirmar los requisitos y pulsar el botón de autorización.
+La publicación web consta de `seendy.html`, su JS con hash y el manifiesto.
+Mantiene las entradas del CRM, los assets históricos y la API existente.
+
+## Número repetido en Seendy — 27 noviembre 2026
+
+Publicada y verificada `crm-seendy-numero-unico-20261127`, runtime `3fabfb6`,
+fuente app `0f1be6b` (#135). Sobre la release anterior de la guía del cliente:
+solo cambia Seendy HTML y un nuevo JS con hash. Se conservan documentos CRM,
+recursos históricos y fuente base; 126 archivos verificados en origen y dominio
+público. Auditoría CRM/iframe con APIs sintéticas y caso de número duplicado:
+una fila desconectada con renovación visible, cero errores y mutaciones reales.
+
+Se oculta únicamente la fila activa sin acceso a Meta si existe otra desconectada
+del mismo teléfono normalizado. No se borran canales, secretos, mensajes ni
+conversaciones ni se cambia el enrutado. Recuento real posterior de los dos
+canales de InvictaRent: 19 conversaciones y 528 mensajes, sin cambios.
+Sin nuevas rutas, permisos ni RLS; mismos controles y familias del monitor.
+Pruebas helpers/Realtime/conexión y build web con seguridad correctos; protecciones
+HTTP y denegación anónima/de conectores verificadas en el dominio público.
+Backup modo 600: `/var/backups/automanize/seendy-numero-unico-20261127/entries-before.tar.gz`
+(entradas y manifiesto; los assets anteriores se conservan). Evidencias locales:
+`output/seendy-numero-unico-20261127/` fuera de los recursos públicos. Sin instalador.
+
+## Guía de conexión para el cliente — 27 noviembre 2026
+
+Release `crm-seendy-guia-cliente-20261127`, fuente Seendy
+`f637a70350456e9ef573dd39d809a16ff4a85245` (app #133, integrado en main).
+Preparada sobre la release pública `crm-seendy-conexion-guiada-20261126`:
+solo cambia la entrada Seendy y su JS con hash. Se conservan los documentos
+de entrada del CRM, sus hashes y los recursos anteriores. El manifiesto incluye
+125 archivos y mantiene la fuente base del CRM por separado.
+
+El cliente ve desde el inicio seis pasos para conectar su propio número de
+WhatsApp Business usando su cuenta de Meta y su móvil. El permiso se describe
+como administrador de su empresa en Nize. No cambia la autorización de servidor,
+datos, RLS, proveedores ni rutas; siguen las familias Supabase ya documentadas.
+No se autoriza Meta por el cliente ni se envían mensajes. Sin instalador nuevo.
+
+Activa y verificada el 27/11/2026 a las 10:08 Europe/Madrid en
+`https://automanize.com/app/`, runtime `7f0b790`. Los 125 archivos coinciden en
+origen y dominio público (HTML tras retirar la inyección observada de Cloudflare).
+Auditoría CRM → iframe con APIs sintéticas: seis pasos visibles antes de abrir
+el asistente, borrador conservado, temas, ampliación y móvil; cero errores y cero
+mutaciones reales. Internos/maps 404, GPTBot 403, rutas legítimas 200, HTML
+no-cache/noindex y denegación anónima/de conectores conservados.
+
+Pruebas de conexión servidor/UI/workspace y build web con controles previos
+correctos. Política HTTP real de Caddy verificada en el VPS. Backup previo con
+modo 600 en `/var/backups/automanize/seendy-guia-cliente-20261127/app-before.tar.gz`.
+Evidencias locales en `output/seendy-cliente-20261127/` del workspace, fuera de
+los archivos públicos. El checkout VPS conserva sus archivos ajenos e históricos.
+
+## Guided WhatsApp authorization — 2026-11-26
+
+Published and verified at 23:35 Europe/Madrid on 2026-11-26:
+release `crm-seendy-conexion-guiada-20261126`. Only Seendy HTML and its
+hashed JS/CSS change. The main CRM entry and `renderer-web.html` retain their
+previous hashes from `crm-seendy-sin-acceso-20261126b` (base app source `8a9dea01`).
+`release.json` retains the CRM base `sourceCommit` and adds `seendySourceCommit`
+`fc40a9727e69ecb5e162ab54c1db139cb1c002b4`; 124 resources are versioned, including
+the previous runtime assets. This is a composite release, not a full CRM rebuild.
+
+Seendy offers prerequisites, Meta authorization and step-specific errors without
+copying tokens. Its inbox drafts and final authorization/import result survive
+navigation and Realtime updates. The server rollout preserves deployed connector
+token rejection and background WhatsApp template copying. It updates the two
+existing Edge Functions and applies `sql_seendy_reconexion_verificada.sql`, keeping
+authorized disconnection and requiring verified signup for reactivation.
+
+Local UI/WorkspaceApp/handler checks, app security, both builds, and real Caddy
+HTTP policy tests passed. Source PRs: automanize-app#130 and #131. Workspace
+documentation: martinmunozb/Automanize#81. No new routes, tables or providers; the
+existing Supabase monitor route families apply. No WhatsApp test is sent and the
+customer must authorize Meta personally. No desktop installer is published here.
+
+Runtime `aeaadaf` was activated assets first, preserving all historical assets and
+unrelated VPS files. All 124 origin and public resources match the manifest
+(HTML verified after removing only the observed Cloudflare challenge injection).
+The real CRM→iframe audit, with synthetic API responses, verifies the menu and
+guide, disabled preparation until confirmation, draft retention, dark/light,
+expanded view and mobile with zero errors and zero real mutations. Supabase rejects
+anonymous and connector-token HTTP calls; CORS and 12 rolled-back SQL permission
+checks passed against the active migration. Internal files/maps remain 404,
+GPTBot 403, legitimate routes 200 and HTML no-cache/noindex.
+Active functions: embedded-signup v18 and ensure-workspace v19. Database migration
+`seendy_reconexion_verificada_20261126` applied, with effective grants/search_path
+and RLS verified. Previous web backup (mode 600):
+`/var/backups/automanize/seendy-conexion-guiada-20261126/app-before.tar.gz`.
+
+## Seendy y Resumen propio — 2026-11-24
+
+Release `crm-seendy-resumen-20261124`, fuente de aplicación `074277f`, sobre
+`crm-bancos-propietario-20261124`. La bandeja de Seendy aprovecha la altura
+disponible en portátiles. Resumen propio incorpora la descarga por inmueble
+y meses, muestra la fórmula del margen y retira los bloques duplicados.
+
+Activa en automanize.com desde el commit web `d0dc860`. Se verificaron los 119
+recursos en el origen, 115 hashes por HTTPS, el panel interno y Seendy en el CRM
+público con datos ficticios. La versión anterior se conserva en `9258b9b`.
+
+La migración de gastos recurrentes `20261124180957` se aplicó antes de publicar
+el panel interno. La primera ejecución programada finalizó correctamente a
+las 19:15 de Madrid. Ver `panel-interno-finanzas.md`.
+
 ## Shared rooms: one occupant leaves without a new contract, and Undo — 2026-11-18
 
 Release `crm-baja-ocupante-20261118`, source `2ea37fcb223b91de39117c8af559d7f6dcf1b60c`
@@ -310,3 +559,22 @@ Release `crm-forma-pago-20261116`, source automanize-app branch
 field). Cobros → expanded payment → Contexto shows "Forma de pago": Efectivo when
 `pagos.es_efectivo`, otherwise "No efectivo" once collected. Separate from the AI
 verdict. No data, route or permission changes.
+
+## Bancos con despliegue gradual — 2026-11-23
+
+Release `crm-bancos-20261123`, app source `d56b1e3bda2e51d2c829910d3d61e2f547a491e0`
+(`deploy/banking-real-test-20261120` = `crm-planes-20261120` + Bancos). Parte de
+`release/precios-conexion-ia-20261120`, así que conserva planes y precios. Bancos
+(Finanzas) solo aparece al admin de las empresas de la lista del CRM
+(`puedeUsarBancos`, hoy la empresa propia); el backend aplica la misma lista con
+`BANKING_TENANT_IDS`. Sin cambios de base de datos en esta publicación (028/029 ya
+estaban). La rama web `deploy/banking-real-test-20261120` queda superada.
+
+## Igdrasil Sandbox para InvictaRent — 2 diciembre 2026
+
+Activa como `crm-igdrasil-invicta-20261202`, fuente `95a0d62` (app rama
+`chore/crm-igdrasil-invicta-20261202` = `2cac824` + Igdrasil). En InvictaRent,
+Finanzas → Bancos muestra Igdrasil Sandbox contra `backend.automanize.com`
+(imagen `automanize-backend:igdrasil-invicta-20261202`, solo ese tenant).
+Conserva la vista Agrupada. Copia previa en
+`/var/backups/automanize/igdrasil-invicta-20261202/web-before.tar.gz`.

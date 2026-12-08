@@ -37,7 +37,9 @@ Web de marketing y utilidades de **Automanize** / **Nize**. Hospedada en `automa
 ├── alta-agencia-admin.html — Panel interno: ver fichas recibidas y generar tokens
 ├── pago-nize.html          — Página de pago/confirmación Nize
 ├── captador-nize.html      — Landing captador de inmuebles
-├── crm.html                — Landing CRM. Incluye la sección de precios (Plan CRM por tramos + Elite Gold);
+├── crm.html                — Landing CRM. Incluye la sección de precios (Plan CRM por tramos, Gold y
+│                             Elite Gold; los tres muestran "Conexión con ChatGPT y Claude", el MCP de
+│                             Nize, con logos en assets/images/logos/);
 │                             todos los botones de pago llevan a la prueba de 7 días, no cobran al
 │                             alta (assets/js/crm-pricing.js, ver docs/REGLAS_NEGOCIO.md del repo
 │                             padre) — nize.html es solo la landing del embudo, sin precios
@@ -76,6 +78,7 @@ Web de marketing y utilidades de **Automanize** / **Nize**. Hospedada en `automa
 - `docs/telefono.md` — lógica del prefijo telefónico
 - `docs/incidencias-fotos.md` — subida de fotos de incidencias por token
 - `docs/gastos-revision.md` — revisión/confirmación de gastos clasificados por IA
+- `docs/panel-interno-finanzas.md` — gastos e ingresos recurrentes, edición y deshacer
 
 
 ## Planes coordinados ? publicado 20/11/2026
