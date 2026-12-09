@@ -1,5 +1,18 @@
 # CRM releases
 
+## Gmail: gastos importados automáticamente — 9 diciembre 2026
+
+`crm-gmail-auto-20261209`, fuente app `84ed8fb` (`c600bae`, release
+`crm-igdrasil-cuenta-empresa-20261209`, + rama `feat/gmail-gastos-auto-vincular`).
+En Gmail → Importadas, las facturas registradas solas llevan la marca
+«Importado automáticamente», el inmueble y si se añadieron a un gasto que ya
+existía, con botón Deshacer. Nuevo tipo de notificación `gmail_gasto_auto`.
+Requiere la migración `sql/20261209190000_gmail_gastos_auto.sql` y la imagen
+`automanize-backend:gmail-auto-20261209` (ambas activas antes de publicar).
+Cambian `index.html`, `renderer-web.html` y 40 recursos; `seendy.html` y los
+recursos anteriores se conservan. Copia de las entradas anteriores en
+`/var/backups/automanize/gmail-auto-20261209/web-entries-before.tgz`.
+
 ## Enlaces de fotos de inmuebles — 6 diciembre 2026
 
 `crm-fotos-enlace-20261206`, fuente app `b657692`, aplica el permiso de
