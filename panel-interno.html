@@ -620,6 +620,20 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 </div>
 
+<!-- MODAL: ficha de alta completa -->
+<div class="modal-overlay" id="altaFichaModal">
+  <div class="modal-box wide">
+    <div class="modal-head">
+      <div class="modal-title" id="altaFichaTitle">Ficha de alta</div>
+      <button class="modal-close" onclick="document.getElementById('altaFichaModal').classList.remove('show')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="altaFichaBody"></div>
+      <button class="btn btn-ghost" style="margin-top:14px" onclick="altaCopiarFicha(this)">Copiar todo</button>
+    </div>
+  </div>
+</div>
+
 <!-- MODAL: cliente (seguimiento) -->
 <div class="modal-overlay" id="crmClienteModal">
   <div class="modal-box wide">
@@ -1383,7 +1397,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <tbody>
         ${respuestas.map(r => `
           <tr>
-            <td data-label="Agencia"><strong>${escHtml(r.nombre_agencia)}</strong>${r.razon_social ? `<div style="font-size:11.5px;color:#999">${escHtml(r.razon_social)}</div>` : ''}</td>
+            <td data-label="Agencia"><strong>${escHtml(r.nombre_agencia)}</strong>${r.razon_social ? `<div style="font-size:11.5px;color:#999">${escHtml(r.razon_social)}</div>` : ''}${r.datos && Object.keys(r.datos).length ? `<div><a class="factura-link" href="#" onclick="altaVerFicha('${escJs(r.id)}');return false;">📋 Ficha completa</a></div>` : ''}</td>
             <td data-label="Fiscal">${r.nif ? escHtml(r.nif) : '<span class="no-factura">—</span>'}</td>
             <td data-label="Persona">${escHtml(r.persona_rellena)}</td>
             <td data-label="Contacto">${escHtml(r.email_contacto || '—')}${r.telefono_admin ? `<div style="font-size:11.5px;color:#999">${escHtml(r.telefono_admin)}</div>` : ''}${r.telefono_whatsapp ? `<div style="font-size:11.5px;color:#999">WA: ${escHtml(r.telefono_whatsapp)}</div>` : ''}</td>
@@ -1397,6 +1411,75 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         `).join('')}
       </tbody>
     </table>`;
+  }
+
+  let altaFichaTexto = '';
+
+  function altaFichaSecciones(d) {
+    const e = d.empresa || {}, rep = d.representante, c = d.contacto || {}, a = d.administrador || {};
+    const s = d.sepa || {}, cfg = d.configuracion || {};
+    const domicilio = [e.direccion, e.piso_puerta].filter(Boolean).join(', ');
+    const secciones = [
+      ['Contrato y facturas', [
+        ['Tipo', e.tipo === 'sociedad' ? 'Sociedad' : 'Autónomo'],
+        [e.tipo === 'sociedad' ? 'Razón social' : 'Nombre y apellidos', e.razon_social],
+        ['Nombre comercial', e.nombre_comercial],
+        [e.tipo === 'sociedad' ? 'CIF' : 'NIF', e.nif],
+        ['Domicilio', domicilio],
+        ['CP · Localidad · Provincia', [e.cp, e.localidad, e.provincia].filter(Boolean).join(' · ')],
+        ['País', e.pais],
+        ...(rep ? [['Representante legal', rep.nombre], ['DNI/NIE representante', rep.dni], ['Cargo', rep.cargo]] : []),
+        ['Email de contacto', c.email],
+        ['Teléfono de contacto', c.telefono],
+        ['Email de facturación', c.email_facturacion || c.email],
+      ]],
+      ['Mandato SEPA (deudor)', [
+        ['Titular de la cuenta', s.titular],
+        ['Domicilio del titular', s.direccion],
+        ['CP · Localidad · Provincia', [s.cp, s.localidad, s.provincia].filter(Boolean).join(' · ')],
+        ['País', s.pais],
+        ['IBAN', s.iban],
+        ['BIC', s.bic],
+      ]],
+      ['Nuevo tenant (Superadmin)', [
+        ['Nombre en Nize', e.nombre_comercial],
+        ['Administrador', [a.nombre, a.apellidos].filter(Boolean).join(' ')],
+        ['Email de acceso', a.email],
+        ['Teléfono', a.telefono],
+        ['Nombre fiscal (factura)', e.razon_social],
+        ['NIF (factura)', e.nif],
+        ['Dirección (factura)', [domicilio, [e.cp, e.localidad].filter(Boolean).join(' '), e.provincia].filter(Boolean).join(', ')],
+        ['IBAN cobro inquilinos', cfg.iban_inquilinos],
+        ['Banco', cfg.banco],
+        ['WhatsApp de avisos', cfg.telefono_whatsapp],
+        ['Nº de inmuebles', cfg.num_inmuebles],
+        ['Otras personas con acceso', cfg.otros_usuarios],
+      ]],
+    ];
+    if (d.notas) secciones.push(['Notas', [['Notas', d.notas]]]);
+    return secciones;
+  }
+
+  function altaVerFicha(id) {
+    const r = respuestas.find(x => x.id === id);
+    if (!r) return;
+    const secciones = altaFichaSecciones(r.datos || {});
+    altaFichaTexto = secciones.map(([t, filas]) =>
+      `${t.toUpperCase()}\n` + filas.filter(([, v]) => v !== null && v !== undefined && v !== '').map(([k, v]) => `${k}: ${v}`).join('\n')
+    ).join('\n\n');
+    document.getElementById('altaFichaTitle').textContent = r.nombre_agencia;
+    document.getElementById('altaFichaBody').innerHTML = secciones.map(([t, filas]) => `
+      <h4 style="margin:18px 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:#999">${escHtml(t)}</h4>
+      <table class="data-table"><tbody>
+        ${filas.map(([k, v]) => `<tr><td style="width:40%;color:#999">${escHtml(k)}</td><td style="white-space:pre-wrap;user-select:all">${v !== null && v !== undefined && v !== '' ? escHtml(String(v)) : '<span class="no-factura">—</span>'}</td></tr>`).join('')}
+      </tbody></table>`).join('');
+    document.getElementById('altaFichaModal').classList.add('show');
+  }
+
+  async function altaCopiarFicha(btn) {
+    try { await navigator.clipboard.writeText(altaFichaTexto); btn.textContent = 'Copiado ✓'; }
+    catch { btn.textContent = 'No se pudo copiar'; }
+    setTimeout(() => { btn.textContent = 'Copiar todo'; }, 2000);
   }
 
   function altaRenderArchivos(archivos) {
