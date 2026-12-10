@@ -315,6 +315,26 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </footer>
 
     <script>
+        // Vídeo: intenta sonar desde el inicio; si el navegador lo bloquea, sigue
+        // en silencio y activa el sonido con el primer clic, toque o tecla.
+        (function () {
+            const video = document.getElementById('demoVideo');
+            if (!video) return;
+            video.muted = false;
+            video.play().catch(() => {
+                video.muted = true;
+                video.play().catch(() => {});
+                const activar = (e) => {
+                    // El usuario ya ha tocado el vídeo: respetar lo que elija en los controles.
+                    if (e.target !== video) video.muted = false;
+                    ['pointerdown', 'keydown'].forEach((t) => document.removeEventListener(t, activar, true));
+                };
+                ['pointerdown', 'keydown'].forEach((t) => document.addEventListener(t, activar, true));
+            });
+            // Al abrir el calendario, el vídeo no debe sonar detrás.
+            document.getElementById('demoReservar').addEventListener('click', () => video.pause());
+        })();
+
         (function () {
             const card = document.getElementById('demoCard');
             const reservar = document.getElementById('demoReservar');
