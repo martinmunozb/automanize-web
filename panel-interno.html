@@ -2042,7 +2042,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
     // Enlace general: siempre el mismo, cada envío llega como una solicitud aparte
     const general = tokens.find(t => t.reutilizable);
-    const linkGeneral = general ? `${location.origin}/alta-agencia?token=${general.token}` : '';
+    const linkGeneral = general ? `${location.origin}/alta-agencia` : '';
     wrap.innerHTML = (general ? `<div style="background:#fafafa;border:1px solid #eee;border-radius:12px;padding:16px;margin:8px 0 16px">
         <div style="font-weight:700;margin-bottom:4px">Enlace general (siempre el mismo)</div>
         <div style="font-size:12.5px;color:#999;margin-bottom:10px">Sirve para cualquier cliente y no caduca. Cada envío llega a «Solicitudes recibidas»; si no lo apruebas, no pasa nada.</div>
