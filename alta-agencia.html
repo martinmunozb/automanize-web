@@ -731,7 +731,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       let logoPath = null;
       if (selectedLogo) {
         note.textContent = 'Subiendo logo…';
-        const path = `${token}/logo-${crypto.randomUUID()}-${selectedLogo.name}`;
+        const path = `${token || 'general'}/logo-${crypto.randomUUID()}-${selectedLogo.name}`;
         const { error: logoErr } = await db.storage.from('onboarding-archivos').upload(path, selectedLogo);
         if (logoErr) throw new Error('No se pudo subir el logo: ' + logoErr.message);
         logoPath = path;
@@ -741,7 +741,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       for (let i = 0; i < files.length; i++) {
         const f = files[i];
         note.textContent = files.length > 1 ? `Subiendo archivo ${i + 1} de ${files.length}…` : 'Subiendo archivo…';
-        const path = `${token}/${crypto.randomUUID()}-${f.name}`;
+        const path = `${token || 'general'}/${crypto.randomUUID()}-${f.name}`;
         const { error: upErr } = await db.storage.from('onboarding-archivos').upload(path, f);
         if (upErr) throw new Error('No se pudo subir "' + f.name + '": ' + upErr.message);
         archivosSubidos.push({ nombre: f.name, path });
@@ -750,7 +750,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       note.textContent = 'Guardando tu ficha…';
 
       const { error } = await db.rpc('submit_v2', {
-        p_token: token,
+        p_token: token || null,
         p_datos: datos,
         p_logo_path: logoPath,
         p_archivos: archivosSubidos,
@@ -794,9 +794,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   }
 
   async function init() {
-    if (!token) { show('Invalid'); return; }
     try {
-      const { data, error } = await db.rpc('validar_token', { p_token: token });
+      const { data, error } = await db.rpc('validar_token', { p_token: token || null });
       const row = Array.isArray(data) ? data[0] : data;
       if (error || !row || !row.valido) { show('Invalid'); return; }
       if (row.usado) { show('Used'); return; }
