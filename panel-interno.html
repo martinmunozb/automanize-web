@@ -1731,12 +1731,20 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     const wrap = document.getElementById('tokensWrap');
     if (!tokens.length) { wrap.innerHTML = ''; return; }
 
-    wrap.innerHTML = `<table class="data-table" style="margin-top:8px">
+    // Enlace general: siempre el mismo, cada envío llega como una solicitud aparte
+    const general = tokens.find(t => t.reutilizable);
+    const linkGeneral = general ? `${location.origin}/alta-agencia?token=${general.token}` : '';
+    wrap.innerHTML = (general ? `<div style="background:#fafafa;border:1px solid #eee;border-radius:12px;padding:16px;margin:8px 0 16px">
+        <div style="font-weight:700;margin-bottom:4px">Enlace general (siempre el mismo)</div>
+        <div style="font-size:12.5px;color:#999;margin-bottom:10px">Sirve para cualquier cliente y no caduca. Cada envío llega a «Solicitudes recibidas»; si no lo apruebas, no pasa nada.</div>
+        <div style="display:flex;gap:8px"><input type="text" readonly value="${escHtml(linkGeneral)}" style="flex:1" onclick="this.select()" />
+        <button class="btn btn-ghost btn-sm" onclick="navigator.clipboard.writeText('${escJs(linkGeneral)}').then(() => { this.textContent = 'Copiado ✓'; })">Copiar</button></div>
+      </div>` : '') + `<table class="data-table" style="margin-top:8px">
       <thead><tr>
         <th>Agencia</th><th>Contacto</th><th>Estado</th><th>Creado</th><th>Por</th><th></th>
       </tr></thead>
       <tbody>
-        ${tokens.map(t => `
+        ${tokens.filter(t => !t.reutilizable).map(t => `
           <tr>
             <td data-label="Agencia"><strong>${escHtml(t.nombre_agencia)}</strong></td>
             <td data-label="Contacto">${escHtml(t.email_contacto || '—')}</td>
