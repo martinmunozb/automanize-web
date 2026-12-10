@@ -71,6 +71,27 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             gap: 1.5rem;
             padding: 2rem 1rem;
         }
+        /* Vídeo a la izquierda y reserva a la derecha; en pantallas estrechas, apilados. */
+        .demo-fila {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            align-items: center;
+            justify-items: center;
+            gap: 1.5rem;
+            width: min(1280px, 100%);
+        }
+        @media (min-width: 900px) {
+            .demo-fila { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+        }
+        .demo-video {
+            display: block;
+            width: 100%;
+            max-width: 680px;
+            aspect-ratio: 16 / 9;
+            border-radius: 1.75rem;
+            background: #000;
+            box-shadow: 0 30px 80px -24px rgba(0, 0, 0, .14);
+        }
         .demo-card {
             box-sizing: border-box;
             width: min(620px, 100%);
@@ -218,6 +239,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
 
     <section class="demo-wrap">
+        <div class="demo-fila">
+        <video class="demo-video" id="demoVideo" controls playsinline preload="metadata" src="assets/video/nize_vsl_demo.mp4" aria-label="Vídeo de presentación de Nize"></video>
         <div class="demo-card" id="demoCard">
             <h1 data-split>Reserva tu <span class="shiny-gold">demo de Nize</span></h1>
             <p class="demo-sub">Pulsa el botón y elige el día y la hora que mejor te vengan.</p>
@@ -239,6 +262,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                 llamada y contactarte, como explica nuestra
                 <a href="nize-privacy.html" target="_blank" rel="noopener">política de privacidad</a>.
             </p>
+        </div>
         </div>
 
         <div class="demo-extras" id="demoExtras">
@@ -337,6 +361,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             // app de escritorio): quien ya es cliente de pago no debe ver la reserva.
             if (new URLSearchParams(window.location.search).get('pago') === 'exitoso') {
                 document.getElementById('demoExtras').remove();
+                document.getElementById('demoVideo').remove();
                 card.innerHTML = '<div style="text-align:center"><h2>¡Pago confirmado!</h2>' +
                     '<p style="margin-top:.7rem;color:var(--muted);font-size:.93rem;line-height:1.6">' +
                     'Ya puedes volver a abrir la aplicación Nize — tu cuenta está activa.</p></div>';
