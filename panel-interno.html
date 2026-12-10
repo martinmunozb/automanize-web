@@ -725,6 +725,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <div class="field"><label class="field-label">Mensualidad (€ sin IVA)</label><input type="number" step="0.01" id="docMensual" /><div id="docMensualHint" style="font-size:11.5px;color:#999;margin-top:4px"></div></div>
           <div class="field"><label class="field-label">Referencia del mandato SEPA</label><input type="text" id="docRefSepa" placeholder="AUTOMANIZE-002" /></div>
         </div>
+        <details open style="margin-bottom:12px">
+          <summary style="cursor:pointer;font-weight:600;font-size:13px;margin-bottom:10px">Datos del cliente en el contrato (tal cual salen, editables)</summary>
+          <div id="docCamposContrato"></div>
+        </details>
+        <details open style="margin-bottom:12px">
+          <summary style="cursor:pointer;font-weight:600;font-size:13px;margin-bottom:10px">Datos del deudor en el SEPA (tal cual salen, editables)</summary>
+          <div id="docCamposSepa"></div>
+        </details>
         <div id="docErr" class="alert alert-err"></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn btn-primary" style="flex:1" onclick="altaDescargarContrato(this)">Descargar contrato (PDF)</button>
@@ -1850,6 +1858,42 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     $d('docErr').style.display = 'none';
     $d('docTramo1').oninput = $d('docTramo2').oninput = altaDocsActualizarMensual;
     altaDocsActualizarMensual();
+
+    // Texto exacto que va en cada documento; se puede retocar antes de generarlo
+    const d = r.datos || {}, e = d.empresa || {}, c = d.contacto || {}, s = d.sepa || {};
+    const localidad = [e.localidad, e.provincia && e.provincia !== e.localidad ? e.provincia : ''].filter(Boolean).join(', ');
+    altaDocsCampos('docCamposContrato', [
+      ['CLIENTE_NOMBRE', 'Nombre o razón social', e.razon_social],
+      ['CLIENTE_DIRECCION', 'Dirección', [e.direccion, e.piso_puerta].filter(Boolean).join(', ')],
+      ['CLIENTE_CP_LOCALIDAD', 'CP - Localidad', `${altaCpContrato(e.cp)} - ${localidad}`],
+      ['CLIENTE_DOC', 'NIF / CIF', `${e.tipo === 'sociedad' ? 'CIF' : 'NIF'}: ${e.nif || ''}`],
+      ['CLIENTE_TEL', 'Teléfono', altaTelContrato(c.telefono)],
+      ['CLIENTE_EMAIL', 'Correo', c.email],
+      ['VB_NOMBRE', 'Nombre en la firma (V.º B.º)', String(e.razon_social || '').toLocaleUpperCase('es-ES')],
+    ]);
+    const fechaLocalidad = () => `${altaFechaEs($d('docFecha').value)} - ${s.localidad || ''}`;
+    altaDocsCampos('docCamposSepa', [
+      ['Nombre_Deudor', 'Titular', s.titular],
+      ['Direccion_Deudor', 'Dirección', s.direccion],
+      ['CP-Poblacion-Provincia_Deudor', 'CP - Población - Provincia', [s.cp, s.localidad, s.provincia].filter(Boolean).join(' - ')],
+      ['Pais_Deudor', 'País', s.pais],
+      ['IBAN', 'IBAN', String(s.iban || '').replace(/(.{4})/g, '$1 ').trim()],
+      ['BIC', 'BIC', s.bic],
+      ['Fecha_-_Localidad', 'Fecha - Localidad de firma', fechaLocalidad()],
+    ]);
+    $d('docFecha').oninput = () => { document.querySelector('#docCamposSepa [data-k="Fecha_-_Localidad"]').value = fechaLocalidad(); };
+  }
+
+  function altaDocsCampos(id, campos) {
+    const el = document.getElementById(id);
+    el.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:0 12px';
+    el.innerHTML = campos.map(([k, label, v]) =>
+      `<div class="field"><label class="field-label">${escHtml(label)}</label><input type="text" data-k="${escHtml(k)}" value="${escHtml(v ?? '')}" /></div>`
+    ).join('');
+  }
+
+  function altaDocsLeerCampos(id) {
+    return Object.fromEntries([...document.querySelectorAll(`#${id} [data-k]`)].map(i => [i.dataset.k, i.value.trim()]));
   }
 
   function altaDocsLeer() {
@@ -1913,8 +1957,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   async function altaDescargarContrato(btn) {
     altaDocsError('');
     const p = altaDocsLeer();
-    const d = altaDocsFicha?.datos || {};
-    const e = d.empresa || {}, c = d.contacto || {};
     if (!p.oferta || !p.fecha || !p.montaje || !p.tramo1 || !p.tramo2 || !p.mensual) {
       altaDocsError('Rellena nº de oferta, fecha, montaje, tramos y mensualidad.'); return;
     }
@@ -1922,14 +1964,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     const txt = btn.textContent; btn.disabled = true; btn.textContent = 'Generando…';
     try {
       const [mensE, mensC] = altaImporteContrato(p.mensual).split('’');
-      const localidad = [e.localidad, e.provincia && e.provincia !== e.localidad ? e.provincia : ''].filter(Boolean).join(', ');
+      const cliente = altaDocsLeerCampos('docCamposContrato');
       const valores = {
-        CLIENTE_NOMBRE: e.razon_social,
-        CLIENTE_DIRECCION: [e.direccion, e.piso_puerta].filter(Boolean).join(', '),
-        CLIENTE_CP_LOCALIDAD: `${altaCpContrato(e.cp)} - ${localidad}`,
-        CLIENTE_DOC: `${e.tipo === 'sociedad' ? 'CIF' : 'NIF'}: ${e.nif || ''}`,
-        CLIENTE_TEL: altaTelContrato(c.telefono),
-        CLIENTE_EMAIL: c.email,
+        ...cliente,
         OFERTA_NUM: p.oferta,
         FECHA: altaFechaEs(p.fecha),
         MONTAJE: altaImporteContrato(p.montaje),
@@ -1937,9 +1974,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         MENSUAL_C: mensC,
         TRAMO1: altaImporteTramo(p.tramo1),
         TRAMO2: altaImporteTramo(p.tramo2),
-        VB_NOMBRE: String(e.razon_social || '').toLocaleUpperCase('es-ES'),
       };
-      const nombre = `${e.razon_social || altaDocsFicha.nombre_agencia} _ Oferta Comercial _ Automanize${p.plan ? ' _ ' + p.plan : ''}`;
+      const nombre = `${cliente.CLIENTE_NOMBRE || altaDocsFicha.nombre_agencia} _ Oferta Comercial _ Automanize${p.plan ? ' _ ' + p.plan : ''}`;
       const { data: ses } = await db.auth.getSession();
       // text/plain para que el navegador no haga preflight: Apps Script no lo admite
       const res = await fetch(ALTA_DOCS_SCRIPT_URL, {
@@ -1962,8 +1998,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   async function altaDescargarSepa(btn) {
     altaDocsError('');
     const p = altaDocsLeer();
-    const s = altaDocsFicha?.datos?.sepa || {};
-    if (!p.refSepa || !p.fecha) { altaDocsError('Rellena la referencia del mandato y la fecha.'); return; }
+    const s = altaDocsLeerCampos('docCamposSepa');
+    if (!p.refSepa) { altaDocsError('Rellena la referencia del mandato.'); return; }
     const txt = btn.textContent; btn.disabled = true; btn.textContent = 'Generando…';
     try {
       await altaCargarScript('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js', 'PDFLib');
@@ -1971,16 +2007,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       const form = pdf.getForm();
       const set = (campo, v) => form.getTextField(`topmostSubform[0].Page1[0].${campo}[0]`).setText(String(v || ''));
       set('Referencia', p.refSepa);
-      set('Nombre_Deudor', s.titular);
-      set('Direccion_Deudor', s.direccion);
-      set('CP-Poblacion-Provincia_Deudor', [s.cp, s.localidad, s.provincia].filter(Boolean).join(' - '));
-      set('Pais_Deudor', s.pais);
-      set('BIC', s.bic);
-      set('IBAN', String(s.iban || '').replace(/(.{4})/g, '$1 ').trim());
-      set('Fecha_-_Localidad', `${altaFechaEs(p.fecha)} - ${s.localidad || ''}`);
+      for (const [campo, v] of Object.entries(s)) set(campo, v);
       form.getRadioGroup('topmostSubform[0].Page1[0].Pago[0]').select('0'); // pago recurrente
       const bytes = await pdf.save();
-      altaDescargarBlob(new Blob([bytes], { type: 'application/pdf' }), `Mandato SEPA _ ${s.titular || altaDocsFicha.nombre_agencia} _ ${p.refSepa}.pdf`);
+      altaDescargarBlob(new Blob([bytes], { type: 'application/pdf' }), `Mandato SEPA _ ${s.Nombre_Deudor || altaDocsFicha.nombre_agencia} _ ${p.refSepa}.pdf`);
       altaDocsGuardarUltimos({ refSepa: p.refSepa });
     } catch (err) {
       altaDocsError(err.message || 'No se pudo generar el SEPA.');
