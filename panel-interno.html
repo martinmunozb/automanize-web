@@ -648,7 +648,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         </div>
         <div id="docErr" class="alert alert-err"></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn btn-primary" style="flex:1" onclick="altaDescargarContrato(this)">Descargar contrato (Word)</button>
+          <button class="btn btn-primary" style="flex:1" onclick="altaDescargarContrato(this)">Descargar contrato (PDF)</button>
           <button class="btn btn-primary" style="flex:1" onclick="altaDescargarSepa(this)">Descargar SEPA (PDF)</button>
         </div>
       </div>
@@ -1502,7 +1502,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   }
 
   // ── Contrato (Word) y mandato SEPA (PDF) a partir de las plantillas privadas ──
-  const ALTA_PLANTILLA_CONTRATO = 'plantillas/contrato-oferta.docx';
+  // Apps Script que rellena la plantilla de Google Docs y devuelve el PDF (scripts/apps-script-documentos.gs)
+  const ALTA_DOCS_SCRIPT_URL = '';
   const ALTA_PLANTILLA_SEPA = 'plantillas/mandato-sepa.pdf';
   const ALTA_DOCS_KEY = 'altaDocsUltimos';
   let altaDocsFicha = null;
@@ -1600,8 +1601,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     const d = String(t || '').replace(/[^\d+]/g, '').replace(/^\+?34(?=\d{9}$)/, '');
     return /^\d{9}$/.test(d) ? `+34 ${d.slice(0, 3)} ${d.slice(3, 5)} ${d.slice(5, 7)} ${d.slice(7)}` : String(t || '');
   }
-  const altaXml = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-
   async function altaDescargarContrato(btn) {
     altaDocsError('');
     const p = altaDocsLeer();
@@ -1610,10 +1609,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     if (!p.oferta || !p.fecha || !p.montaje || !p.tramo1 || !p.tramo2 || !p.mensual) {
       altaDocsError('Rellena nº de oferta, fecha, montaje, tramos y mensualidad.'); return;
     }
+    if (!ALTA_DOCS_SCRIPT_URL) { altaDocsError('Falta configurar el Apps Script de documentos (ALTA_DOCS_SCRIPT_URL).'); return; }
     const txt = btn.textContent; btn.disabled = true; btn.textContent = 'Generando…';
     try {
-      await altaCargarScript('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js', 'JSZip');
-      const zip = await JSZip.loadAsync(await altaBajarPlantilla(ALTA_PLANTILLA_CONTRATO));
       const [mensE, mensC] = altaImporteContrato(p.mensual).split('’');
       const localidad = [e.localidad, e.provincia && e.provincia !== e.localidad ? e.provincia : ''].filter(Boolean).join(', ');
       const valores = {
@@ -1632,12 +1630,18 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         TRAMO2: altaImporteTramo(p.tramo2),
         VB_NOMBRE: String(e.razon_social || '').toLocaleUpperCase('es-ES'),
       };
-      let xml = await zip.file('word/document.xml').async('string');
-      xml = xml.replace(/\{\{([A-Z_0-9]+)\}\}/g, (m, k) => (k in valores ? altaXml(valores[k]) : m));
-      if (/\{\{[A-Z_0-9]+\}\}/.test(xml)) throw new Error('La plantilla tiene marcadores sin rellenar.');
-      zip.file('word/document.xml', xml);
-      const blob = await zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
-      altaDescargarBlob(blob, `${e.razon_social || altaDocsFicha.nombre_agencia} _ Oferta Comercial _ Automanize${p.plan ? ' _ ' + p.plan : ''}.docx`);
+      const nombre = `${e.razon_social || altaDocsFicha.nombre_agencia} _ Oferta Comercial _ Automanize${p.plan ? ' _ ' + p.plan : ''}`;
+      const { data: ses } = await db.auth.getSession();
+      // text/plain para que el navegador no haga preflight: Apps Script no lo admite
+      const res = await fetch(ALTA_DOCS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ tipo: 'contrato', token: ses?.session?.access_token, nombre, valores }),
+      });
+      const out = await res.json();
+      if (!out.ok) throw new Error(out.error || 'No se pudo generar el contrato.');
+      const bin = Uint8Array.from(atob(out.pdf), ch => ch.charCodeAt(0));
+      altaDescargarBlob(new Blob([bin], { type: 'application/pdf' }), `${nombre}.pdf`);
       altaDocsGuardarUltimos({ oferta: p.oferta, montaje: p.montaje, plan: p.plan, tramo1: p.tramo1, tramo2: p.tramo2 });
     } catch (err) {
       altaDocsError(err.message || 'No se pudo generar el contrato.');

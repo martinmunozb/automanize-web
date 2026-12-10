@@ -29,12 +29,12 @@ En `panel-interno.html` → «Altas de agencia», cada ficha nueva tiene el enla
 
 En la misma ventana, el bloque «Contrato y mandato SEPA» genera en el navegador:
 
-- **Contrato (Word):** rellena `plantillas/contrato-oferta.docx` (bucket `onboarding-archivos`). Es el Google Docs de la oferta comercial exportado a Word, con los datos del cliente cambiados por marcadores `{{...}}`: `CLIENTE_NOMBRE`, `CLIENTE_DIRECCION`, `CLIENTE_CP_LOCALIDAD`, `CLIENTE_DOC`, `CLIENTE_TEL`, `CLIENTE_EMAIL`, `OFERTA_NUM`, `FECHA` (también validez), `MONTAJE`, `MENSUAL_E`/`MENSUAL_C` (euros/céntimos), `TRAMO1`, `TRAMO2` y `VB_NOMBRE`. Solo se sustituye texto, así que estilos, fuentes e imágenes no cambian. El tercer tramo (+47 €) es texto fijo de la plantilla.
+- **Contrato (PDF):** lo genera el Apps Script `scripts/apps-script-documentos.gs` (URL en `ALTA_DOCS_SCRIPT_URL` de `panel-interno.html`). Copia el Google Docs «Plantilla – Oferta Comercial Automanize (marcadores)» (Drive de nitramxmb@gmail.com, id en la propiedad `PLANTILLA_CONTRATO_ID` del script), cambia los marcadores, lo exporta a PDF y manda la copia a la papelera, así que el PDF sale igual que exportándolo a mano desde Google Docs. El script solo responde si el token de sesión del panel es de una cuenta `is_superadmin()`. Marcadores: `CLIENTE_NOMBRE`, `CLIENTE_DIRECCION`, `CLIENTE_CP_LOCALIDAD`, `CLIENTE_DOC`, `CLIENTE_TEL`, `CLIENTE_EMAIL`, `OFERTA_NUM`, `FECHA` (también validez), `MONTAJE`, `MENSUAL_E`/`MENSUAL_C` (euros/céntimos), `TRAMO1`, `TRAMO2` y `VB_NOMBRE`. Solo se sustituye texto, así que estilos, fuentes e imágenes no cambian. El tercer tramo (+47 €) es texto fijo de la plantilla.
 - **Mandato SEPA (PDF):** rellena los campos del formulario de `plantillas/mandato-sepa.pdf` (la parte del acreedor ya viene escrita). Queda editable.
 
 Lo que pone Automanize se escribe en el bloque: nº de oferta, fecha, montaje, tramos 1–50 y 51–100, mensualidad (se propone según el nº de inmuebles y los tramos), plan (solo para el nombre del archivo) y referencia del mandato. El navegador recuerda los últimos valores y propone el siguiente número.
 
-Para cambiar el texto del contrato: editar el Google Docs, exportarlo a Word, volver a poner los marcadores en los mismos sitios y subirlo con el mismo nombre.
+Para cambiar el texto del contrato basta con editar ese Google Docs sin tocar los `{{...}}`. Si falta algún marcador por rellenar, el script da error en vez de generar el PDF.
 
 Para todo lo demás, el cliente **sube sus propios documentos** (Excel, PDF, Word — contratos, listados de inquilinos, etc.). El equipo de Automanize los procesa después con el prompt de IA ya documentado en `onboarding-cliente.html`, y da de alta el tenant real a mano (no hay integración automática con la tabla `tenants`).
 
