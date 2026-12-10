@@ -25,6 +25,17 @@ Las secciones repetibles de la ficha completa (propietarios, inmuebles, inquilin
 
 En `panel-interno.html` → «Altas de agencia», cada ficha nueva tiene el enlace **«📋 Ficha completa»**, que agrupa los datos en tres bloques (contrato y facturas, mandato SEPA, nuevo tenant) y permite copiarlos de una vez. Las fichas anteriores al 9 dic no tienen `datos` y no muestran el enlace.
 
+### Contrato y mandato SEPA desde la ficha
+
+En la misma ventana, el bloque «Contrato y mandato SEPA» genera en el navegador:
+
+- **Contrato (Word):** rellena `plantillas/contrato-oferta.docx` (bucket `onboarding-archivos`). Es el Google Docs de la oferta comercial exportado a Word, con los datos del cliente cambiados por marcadores `{{...}}`: `CLIENTE_NOMBRE`, `CLIENTE_DIRECCION`, `CLIENTE_CP_LOCALIDAD`, `CLIENTE_DOC`, `CLIENTE_TEL`, `CLIENTE_EMAIL`, `OFERTA_NUM`, `FECHA` (también validez), `MONTAJE`, `MENSUAL_E`/`MENSUAL_C` (euros/céntimos), `TRAMO1`, `TRAMO2` y `VB_NOMBRE`. Solo se sustituye texto, así que estilos, fuentes e imágenes no cambian. El tercer tramo (+47 €) es texto fijo de la plantilla.
+- **Mandato SEPA (PDF):** rellena los campos del formulario de `plantillas/mandato-sepa.pdf` (la parte del acreedor ya viene escrita). Queda editable.
+
+Lo que pone Automanize se escribe en el bloque: nº de oferta, fecha, montaje, tramos 1–50 y 51–100, mensualidad (se propone según el nº de inmuebles y los tramos), plan (solo para el nombre del archivo) y referencia del mandato. El navegador recuerda los últimos valores y propone el siguiente número.
+
+Para cambiar el texto del contrato: editar el Google Docs, exportarlo a Word, volver a poner los marcadores en los mismos sitios y subirlo con el mismo nombre.
+
 Para todo lo demás, el cliente **sube sus propios documentos** (Excel, PDF, Word — contratos, listados de inquilinos, etc.). El equipo de Automanize los procesa después con el prompt de IA ya documentado en `onboarding-cliente.html`, y da de alta el tenant real a mano (no hay integración automática con la tabla `tenants`).
 
 ---
