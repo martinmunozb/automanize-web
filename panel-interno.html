@@ -254,6 +254,18 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .file-drop:hover { border-color: #EAB308; background: #fffbeb; }
   .file-drop.has-file { border-style: solid; border-color: #EAB308; background: #fffbeb; color: #92400e; font-weight: 600; }
 
+  .rec-tag { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 700; background: #FBF0CE; color: #8a5a10; vertical-align: middle; }
+  .rec-sub { font-size: 11.5px; color: #999; margin-top: 2px; }
+  .fin-toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60;
+    display: none; align-items: center; gap: 14px; max-width: calc(100vw - 32px);
+    background: #111; color: white; padding: 12px 14px 12px 18px; border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.25); font-size: 13.5px;
+  }
+  .fin-toast.show { display: flex; }
+  .fin-toast button { background: #EAB308; color: #111; border: none; border-radius: 7px; padding: 7px 12px; font-weight: 800; font-family: inherit; cursor: pointer; flex-shrink: 0; }
+  .fin-toast button:disabled { opacity: 0.6; cursor: wait; }
+
   .loading-block { text-align: center; padding: 60px 20px; color: #aaa; font-size: 13px; }
   .spin-lg { width: 26px; height: 26px; border: 3px solid #f0f0f0; border-top-color: #EAB308; border-radius: 50%; animation: spin 0.7s linear infinite; margin: 0 auto 12px; }
 
@@ -402,6 +414,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="tab-pills">
           <button class="pill-btn active" data-fintab="gastos" onclick="finSwitchTab('gastos')">Gastos</button>
           <button class="pill-btn" data-fintab="ingresos" onclick="finSwitchTab('ingresos')">Ingresos</button>
+          <button class="pill-btn" data-fintab="recurrentes" onclick="finSwitchTab('recurrentes')">Recurrentes</button>
           <button class="pill-btn" data-fintab="actividad" onclick="finSwitchTab('actividad')">Actividad</button>
         </div>
         <div class="period-pills">
@@ -425,6 +438,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <button class="btn btn-accent" onclick="finOpenForm('ingreso')">+ Nuevo ingreso</button>
         </div>
         <div id="ingresosWrap"></div>
+      </div>
+
+      <div class="panel" id="panel-fin-recurrentes">
+        <p style="font-size:12.5px;color:#888;margin-bottom:14px">Cada cuota se registra sola al llegar su fecha. Desde aquí puedes editar una serie, detenerla o deshacerla entera (borra también las cuotas ya registradas).</p>
+        <div id="recurrentesWrap"></div>
       </div>
 
       <div class="panel" id="panel-fin-actividad">
@@ -574,18 +592,30 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <datalist id="tipoSuggestions"></datalist>
         </div>
         <div class="field">
-          <label class="field-label">Importe (€)</label>
-          <input type="text" inputmode="decimal" id="formImporte" placeholder="0,00 o ej. 150+50*2" onblur="finEvalImporteField()" />
+          <label class="field-label">Importe</label>
+          <div style="display:flex;gap:6px">
+            <input type="text" inputmode="decimal" id="formImporte" placeholder="0,00 o ej. 150+50*2" onblur="finEvalImporteField()" oninput="finLimpiarEur()" style="flex:1;min-width:0" />
+            <select id="formMoneda" aria-label="Moneda" style="width:auto" onchange="finLimpiarEur(); finToggleMonedaAyuda()">
+              <option value="EUR">€</option>
+              <option value="USD">$</option>
+            </select>
+          </div>
+          <p id="formMonedaAyuda" hidden style="font-size:12px;margin-top:6px">Se pasa a euros con el cambio del BCE de la fecha (en recurrentes, el de cada cuota).</p>
         </div>
+      </div>
+      <div class="field" id="formEurWrap" hidden>
+        <label class="field-label">Importe en € — opcional</label>
+        <input type="text" inputmode="decimal" id="formImporteEur" placeholder="Automático con el cambio del BCE" />
+        <p style="font-size:12px;margin-top:6px">Pon lo que te cobró el banco si no coincide. Vacío = se calcula solo.</p>
       </div>
       <div class="field">
         <label class="field-label">Fecha</label>
-        <input type="date" id="formFecha" />
+        <input type="date" id="formFecha" oninput="finLimpiarEur()" />
       </div>
       <div class="field" id="recurrenteWrap" style="display:none">
         <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;cursor:pointer;margin-bottom:0">
           <input type="checkbox" id="formRecurrente" style="width:auto" onchange="finToggleRecurrenteOpts()" />
-          Ingreso recurrente
+          <span id="formRecurrenteLabel">Ingreso recurrente</span>
         </label>
         <div class="row-2" id="recurrenteOpts" style="display:none;margin-top:10px">
           <div class="field" style="margin-bottom:0">
@@ -598,10 +628,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             </select>
           </div>
           <div class="field" style="margin-bottom:0">
-            <label class="field-label">Repeticiones</label>
-            <input type="number" id="formRepeticiones" min="2" max="60" value="12" />
+            <label class="field-label">Repeticiones — opcional</label>
+            <input type="number" id="formRepeticiones" min="2" max="60" placeholder="Sin fin" />
           </div>
         </div>
+        <p id="formRecurrenciaAyuda" hidden style="font-size:12px;margin-top:8px">Se añade una cuota cada vez que llega su fecha (las futuras no cuentan todavía en los totales). Sin repeticiones, sigue hasta que la detengas en «Recurrentes». La primera fecha cuenta como una repetición.</p>
       </div>
       <div class="field">
         <label class="field-label">Factura (PDF) — opcional</label>
@@ -612,12 +643,129 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <label class="field-label">Notas — opcional</label>
         <textarea id="formNotas" rows="2" placeholder="Detalle adicional..."></textarea>
       </div>
+      <p id="formSerieAviso" hidden style="font-size:12px;color:#92400e;margin-top:12px">Esta cuota es de una serie recurrente: aquí solo cambias esta cuota. Para cambiar la serie entera, usa la pestaña «Recurrentes».</p>
     </div>
     <div class="modal-foot">
       <button class="btn btn-ghost" style="flex:1" onclick="finCloseForm()">Cancelar</button>
       <button class="btn btn-primary" style="flex:2" id="formSaveBtn" onclick="finSaveForm()">Guardar</button>
     </div>
   </div>
+</div>
+
+<!-- MODAL: editar serie recurrente -->
+<div class="modal-overlay" id="serieModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-title" id="serieModalTitle">Editar recurrencia</div>
+      <button class="modal-close" onclick="finCloseSerie()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="serieAlertErr" class="alert alert-err"></div>
+      <div class="field">
+        <label class="field-label">Nombre</label>
+        <input type="text" id="serieNombre" />
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label class="field-label">Tipo — opcional</label>
+          <input type="text" id="serieTipo" list="tipoSuggestions" />
+        </div>
+        <div class="field">
+          <label class="field-label">Importe por cuota</label>
+          <div style="display:flex;gap:6px">
+            <input type="text" inputmode="decimal" id="serieImporte" style="flex:1;min-width:0" />
+            <select id="serieMoneda" aria-label="Moneda" style="width:auto">
+              <option value="EUR">€</option>
+              <option value="USD">$</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label class="field-label">Fecha inicial</label>
+          <input type="date" id="serieFecha" />
+        </div>
+        <div class="field">
+          <label class="field-label">Frecuencia</label>
+          <select id="serieFrecuencia">
+            <option value="semanal">Semanal</option>
+            <option value="quincenal">Quincenal</option>
+            <option value="mensual">Mensual</option>
+            <option value="anual">Anual</option>
+          </select>
+        </div>
+      </div>
+      <p id="serieBloqueoAviso" hidden style="font-size:12px;color:#888;margin:-6px 0 14px">Ya hay cuotas registradas: la fecha inicial y la frecuencia no se pueden cambiar. Si te equivocaste, deshaz la serie y créala de nuevo.</p>
+      <div class="field">
+        <label class="field-label">Repeticiones en total — opcional</label>
+        <input type="number" id="serieRepeticiones" min="2" max="60" placeholder="Sin fin" />
+      </div>
+      <div class="field">
+        <label class="field-label">Notas — opcional</label>
+        <textarea id="serieNotas" rows="2"></textarea>
+      </div>
+      <label id="serieAplicarWrap" style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;cursor:pointer">
+        <input type="checkbox" id="serieAplicar" style="width:auto" />
+        <span id="serieAplicarLabel">Aplicar también a las cuotas ya registradas</span>
+      </label>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" style="flex:1" onclick="finCloseSerie()">Cancelar</button>
+      <button class="btn btn-primary" style="flex:2" id="serieSaveBtn" onclick="finSaveSerie()">Guardar cambios</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ficha de alta completa -->
+<div class="modal-overlay" id="altaFichaModal">
+  <div class="modal-box wide">
+    <div class="modal-head">
+      <div class="modal-title" id="altaFichaTitle">Ficha de alta</div>
+      <button class="modal-close" onclick="document.getElementById('altaFichaModal').classList.remove('show')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="altaDocs" style="background:#fafafa;border:1px solid #eee;border-radius:12px;padding:16px;margin-bottom:8px">
+        <div style="font-weight:700;margin-bottom:10px">Contrato y mandato SEPA</div>
+        <div class="row-2">
+          <div class="field"><label class="field-label">Nº de oferta</label><input type="text" id="docOferta" placeholder="0003/26" /></div>
+          <div class="field"><label class="field-label">Fecha</label><input type="date" id="docFecha" /></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label class="field-label">Montaje (€ sin IVA)</label><input type="number" step="0.01" id="docMontaje" /></div>
+          <div class="field"><label class="field-label">Plan (nombre del archivo)</label><input type="text" id="docPlan" /></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label class="field-label">Tramo 1–50 inmuebles (€/mes)</label><input type="number" step="0.01" id="docTramo1" /></div>
+          <div class="field"><label class="field-label">Tramo 51–100 inmuebles (€/mes)</label><input type="number" step="0.01" id="docTramo2" /></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label class="field-label">Mensualidad (€ sin IVA)</label><input type="number" step="0.01" id="docMensual" /><div id="docMensualHint" style="font-size:11.5px;color:#999;margin-top:4px"></div></div>
+          <div class="field"><label class="field-label">Referencia del mandato SEPA</label><input type="text" id="docRefSepa" placeholder="AUTOMANIZE-002" /></div>
+        </div>
+        <details open style="margin-bottom:12px">
+          <summary style="cursor:pointer;font-weight:600;font-size:13px;margin-bottom:10px">Datos del cliente en el contrato (tal cual salen, editables)</summary>
+          <div id="docCamposContrato"></div>
+        </details>
+        <details open style="margin-bottom:12px">
+          <summary style="cursor:pointer;font-weight:600;font-size:13px;margin-bottom:10px">Datos del deudor en el SEPA (tal cual salen, editables)</summary>
+          <div id="docCamposSepa"></div>
+        </details>
+        <div id="docErr" class="alert alert-err"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-primary" style="flex:1" onclick="altaDescargarContrato(this)">Descargar contrato (PDF)</button>
+          <button class="btn btn-primary" style="flex:1" onclick="altaDescargarSepa(this)">Descargar SEPA (PDF)</button>
+        </div>
+      </div>
+      <div id="altaFichaBody"></div>
+      <button class="btn btn-ghost" style="margin-top:14px" onclick="altaCopiarFicha(this)">Copiar todo</button>
+    </div>
+  </div>
+</div>
+
+<div class="fin-toast" id="finToast" role="status" aria-live="polite">
+  <span id="finToastText"></span>
+  <button type="button" id="finToastBtn" hidden>Deshacer</button>
 </div>
 
 <!-- MODAL: cliente (seguimiento) -->
@@ -991,6 +1139,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
   // ══════════════════════════════ HELPERS (compartidos) ══════════════════════════════
   function fmtMoney(n) { return Number(n || 0).toLocaleString('es-ES', { style: 'currency', currency: 'EUR' }); }
+  function fmtMoneda(n, moneda) { return Number(n || 0).toLocaleString('es-ES', { style: 'currency', currency: moneda || 'EUR' }); }
   function fmtDate(d) { return new Date(d + 'T00:00:00').toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' }); }
   function fmtDateTime(d) { return new Date(d).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
   function fmtMes(mesStr) { return new Date(mesStr + 'T00:00:00').toLocaleDateString('es-ES', { month: 'short', year: 'numeric' }); }
@@ -1016,15 +1165,33 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   let finEditingId = null;
   let finEditingFacturaActual = null;
   let finSelectedFile = null;
+  let finRecurrenceId = null;
+  let finRecurrenceUpload = null;
+  let recurrencias = [];
+  let recurrenciasError = false;
+  let finSerieEditando = null;
+  let finToastTimer = null;
+  const FIN_FRECUENCIAS = { semanal: 'Semanal', quincenal: 'Quincenal', mensual: 'Mensual', anual: 'Anual' };
+
+  function finToday() {
+    const parts = new Intl.DateTimeFormat('es-ES', {
+      timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit',
+    }).formatToParts(new Date());
+    const date = Object.fromEntries(parts.map(part => [part.type, part.value]));
+    return `${date.year}-${date.month}-${date.day}`;
+  }
 
   async function finLoadData() {
     document.getElementById('gastosWrap').innerHTML = loadingBlock();
     document.getElementById('ingresosWrap').innerHTML = loadingBlock();
     document.getElementById('actividadWrap').innerHTML = loadingBlock();
 
-    const [gRes, iRes] = await Promise.all([
+    document.getElementById('recurrentesWrap').innerHTML = loadingBlock();
+
+    const [gRes, iRes, rRes] = await Promise.all([
       db.rpc('finanzas_list_gastos'),
       db.rpc('finanzas_list_ingresos'),
+      db.rpc('finanzas_list_recurrencias'),
     ]);
 
     if (gRes.error || iRes.error) {
@@ -1035,18 +1202,17 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
     gastos = gRes.data || [];
     ingresos = iRes.data || [];
+    recurrenciasError = Boolean(rRes.error);
+    recurrencias = rRes.error ? [] : (rRes.data || []);
     finRenderAll();
   }
 
   function finPeriodFilter(list) {
     if (finActivePeriod === 'todo') return list;
-    const now = new Date();
-    return list.filter(r => {
-      const d = new Date(r.fecha + 'T00:00:00');
-      if (finActivePeriod === 'mes') return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
-      if (finActivePeriod === 'anio') return d.getFullYear() === now.getFullYear();
-      return true;
-    });
+    const today = finToday();
+    if (finActivePeriod === 'mes') return list.filter(r => r.fecha.startsWith(today.slice(0, 7)));
+    if (finActivePeriod === 'anio') return list.filter(r => r.fecha.startsWith(today.slice(0, 4)));
+    return list;
   }
 
   function finUltimosNombres(tipo) {
@@ -1068,6 +1234,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     finRenderStats();
     finRenderGastos();
     finRenderIngresos();
+    finRenderRecurrentes();
     finRenderActividad();
   }
 
@@ -1085,7 +1252,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   function finRenderGastos() {
     const q = document.getElementById('searchGastos').value.trim().toLowerCase();
     let list = finPeriodFilter(gastos);
-    if (q) list = list.filter(r => r.nombre.toLowerCase().includes(q) || r.tipo.toLowerCase().includes(q));
+    if (q) list = list.filter(r => r.nombre.toLowerCase().includes(q) || (r.tipo || '').toLowerCase().includes(q));
     const wrap = document.getElementById('gastosWrap');
     if (!list.length) { wrap.innerHTML = emptyState('💸', 'No hay gastos registrados todavía.'); return; }
     wrap.innerHTML = finRenderTable(list, 'gasto');
@@ -1094,7 +1261,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   function finRenderIngresos() {
     const q = document.getElementById('searchIngresos').value.trim().toLowerCase();
     let list = finPeriodFilter(ingresos);
-    if (q) list = list.filter(r => r.nombre.toLowerCase().includes(q) || r.tipo.toLowerCase().includes(q));
+    if (q) list = list.filter(r => r.nombre.toLowerCase().includes(q) || (r.tipo || '').toLowerCase().includes(q));
     const wrap = document.getElementById('ingresosWrap');
     if (!list.length) { wrap.innerHTML = emptyState('💰', 'No hay ingresos registrados todavía.'); return; }
     wrap.innerHTML = finRenderTable(list, 'ingreso');
@@ -1110,10 +1277,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <tbody>
         ${list.map(r => `
           <tr>
-            <td data-label="Nombre"><strong>${escHtml(r.nombre)}</strong>${r.notas ? `<div style="font-size:11.5px;color:#999;margin-top:2px">${escHtml(r.notas)}</div>` : ''}</td>
-            <td data-label="Tipo"><span class="type-tag">${escHtml(r.tipo)}</span></td>
+            <td data-label="Nombre"><strong>${escHtml(r.nombre)}</strong>${r.recurrencia_id ? '<span class="rec-tag" title="Cuota de una serie recurrente">↻ Recurrente</span>' : ''}${r.notas ? `<div style="font-size:11.5px;color:#999;margin-top:2px">${escHtml(r.notas)}</div>` : ''}</td>
+            <td data-label="Tipo">${r.tipo ? `<span class="type-tag">${escHtml(r.tipo)}</span>` : '—'}</td>
             <td data-label="Fecha">${fmtDate(r.fecha)}</td>
-            <td data-label="Importe" class="${amountClass}">${sign}${fmtMoney(r.importe)}</td>
+            <td data-label="Importe" class="${amountClass}">${sign}${fmtMoney(r.importe)}${r.moneda === 'USD' ? `<div class="rec-sub" title="1 € = ${r.tipo_cambio} $">${fmtMoneda(r.importe_original, 'USD')}</div>` : ''}</td>
             <td data-label="Factura">${r.factura_url
               ? `<a class="factura-link" href="#" onclick="finViewFactura('${escJs(r.factura_url)}');return false;">📄 Ver PDF</a>`
               : `<span class="no-factura">Sin factura</span>`}</td>
@@ -1149,7 +1316,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div>
           <div class="activity-text">
             <b>${escHtml(quien)}</b> ${accion} <span class="${signClass}">${fmtMoney(r.importe)}</span>
-            — ${escHtml(r.nombre)} <span class="type-tag">${escHtml(r.tipo)}</span>
+            — ${escHtml(r.nombre)}${r.tipo ? ` <span class="type-tag">${escHtml(r.tipo)}</span>` : ''}
           </div>
           <div class="activity-time">${fmtDateTime(r.created_at)}</div>
         </div>
@@ -1175,15 +1342,21 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     finEditingId = record ? record.id : null;
     finEditingFacturaActual = record && record.factura_url ? { path: record.factura_url, nombre: record.factura_nombre } : null;
     finSelectedFile = null;
+    finRecurrenceId = null;
+    finRecurrenceUpload = null;
 
     document.getElementById('formModalTitle').textContent = (finEditingId ? 'Editar ' : 'Nuevo ') + (tipo === 'gasto' ? 'gasto' : 'ingreso');
     document.getElementById('formNombreLabel').textContent = 'Nombre del ' + tipo;
-    document.getElementById('formTipoLabel').textContent = 'Tipo de ' + tipo;
+    document.getElementById('formTipoLabel').textContent = 'Tipo de ' + tipo + ' — opcional';
     document.getElementById('formNombre').value = record ? record.nombre : '';
     document.getElementById('nombreSuggestions').innerHTML = finUltimosNombres(tipo).map(n => `<option value="${escHtml(n)}">`).join('');
     document.getElementById('formTipo').value = record ? record.tipo : '';
-    document.getElementById('formImporte').value = record ? record.importe : '';
-    document.getElementById('formFecha').value = record ? record.fecha : new Date().toISOString().slice(0, 10);
+    // En dólares se edita el importe original; el servidor lo pasa a euros.
+    document.getElementById('formMoneda').value = record?.moneda || 'EUR';
+    document.getElementById('formImporte').value = record ? (record.moneda === 'USD' ? record.importe_original : record.importe) : '';
+    document.getElementById('formImporteEur').value = record?.moneda === 'USD' ? record.importe : '';
+    finToggleMonedaAyuda();
+    document.getElementById('formFecha').value = record ? record.fecha : finToday();
     document.getElementById('formNotas').value = record ? (record.notas || '') : '';
     document.getElementById('formFile').value = '';
     const drop = document.getElementById('fileDrop');
@@ -1194,18 +1367,36 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       drop.textContent = '📎 Adjuntar PDF';
       drop.classList.remove('has-file');
     }
-    document.getElementById('recurrenteWrap').style.display = (tipo === 'ingreso' && !finEditingId) ? 'block' : 'none';
+    document.getElementById('recurrenteWrap').style.display = finEditingId ? 'none' : 'block';
+    document.getElementById('formRecurrenteLabel').textContent = tipo === 'gasto' ? 'Gasto recurrente' : 'Ingreso recurrente';
     document.getElementById('formRecurrente').checked = false;
     document.getElementById('formFrecuencia').value = 'mensual';
-    document.getElementById('formRepeticiones').value = 12;
-    document.getElementById('recurrenteOpts').style.display = 'none';
+    document.getElementById('formRepeticiones').value = '';
+    finToggleRecurrenteOpts();
+    document.getElementById('formSerieAviso').hidden = !(record && record.recurrencia_id && finEditingId);
 
     hideEl('formAlertErr');
     document.getElementById('formModal').classList.add('show');
   }
 
+  // El importe en € fijado a mano solo vale para pagos sueltos en dólares.
+  function finToggleMonedaAyuda() {
+    const usd = document.getElementById('formMoneda').value === 'USD';
+    const recurrente = document.getElementById('formRecurrente').checked;
+    document.getElementById('formMonedaAyuda').hidden = !usd;
+    document.getElementById('formEurWrap').hidden = !usd || recurrente;
+  }
+
+  // Si cambian los dólares, la fecha o la moneda, los euros se vuelven a calcular.
+  function finLimpiarEur() {
+    document.getElementById('formImporteEur').value = '';
+  }
+
   function finToggleRecurrenteOpts() {
-    document.getElementById('recurrenteOpts').style.display = document.getElementById('formRecurrente').checked ? 'grid' : 'none';
+    const checked = document.getElementById('formRecurrente').checked;
+    document.getElementById('recurrenteOpts').style.display = checked ? 'grid' : 'none';
+    document.getElementById('formRecurrenciaAyuda').hidden = !checked;
+    finToggleMonedaAyuda();
   }
 
   function finDuplicateRecord(tipo, record) {
@@ -1213,13 +1404,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     finEditingId = null;
     finEditingFacturaActual = null;
     finSelectedFile = null;
+    document.getElementById('formSerieAviso').hidden = true;
     document.getElementById('formModalTitle').textContent = 'Duplicar ' + (tipo === 'gasto' ? 'gasto' : 'ingreso');
-    document.getElementById('formFecha').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('formFecha').value = finToday();
     document.getElementById('formFile').value = '';
     const drop = document.getElementById('fileDrop');
     drop.textContent = '📎 Adjuntar PDF';
     drop.classList.remove('has-file');
-    document.getElementById('recurrenteWrap').style.display = tipo === 'ingreso' ? 'block' : 'none';
+    document.getElementById('recurrenteWrap').style.display = 'block';
   }
 
   function finCloseForm() {
@@ -1238,24 +1430,39 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   }
 
   async function finSaveForm() {
+    const btn = document.getElementById('formSaveBtn');
+    if (btn.disabled) return;
     const nombre = document.getElementById('formNombre').value.trim();
     const tipo = document.getElementById('formTipo').value.trim();
     const importe = finEvalMathExpression(document.getElementById('formImporte').value);
     const fecha = document.getElementById('formFecha').value;
     const notas = document.getElementById('formNotas').value.trim();
 
-    if (!nombre || !tipo || isNaN(importe) || importe < 0 || !fecha) {
-      showErr('formAlertErr', 'Completa nombre, tipo, fecha e importe (admite operaciones como 150+50*2).');
+    const eurTexto = document.getElementById('formMoneda').value === 'USD'
+      ? String(document.getElementById('formImporteEur').value ?? '').trim() : '';
+    const importeEur = eurTexto ? finEvalMathExpression(eurTexto) : null;
+    if (eurTexto && (isNaN(importeEur) || importeEur < 0)) {
+      showErr('formAlertErr', 'El importe en € no es válido.');
+      return;
+    }
+    if (!nombre || isNaN(importe) || importe < 0 || !fecha) {
+      showErr('formAlertErr', 'Completa nombre, fecha e importe (admite 12,50 · 12.50 u operaciones como 150+50*2).');
       return;
     }
 
-    const esRecurrente = finFormTipo === 'ingreso' && !finEditingId && document.getElementById('formRecurrente').checked;
+    const esRecurrente = !finEditingId && document.getElementById('formRecurrente').checked;
     const frecuencia = document.getElementById('formFrecuencia').value;
-    const repeticiones = esRecurrente
-      ? Math.max(2, Math.min(60, parseInt(document.getElementById('formRepeticiones').value, 10) || 2))
-      : 1;
+    // Vacío = sin fin: se registra una cuota en cada vencimiento hasta que se detenga.
+    const repTexto = String(document.getElementById('formRepeticiones').value ?? '').trim();
+    const repeticiones = esRecurrente && repTexto
+      ? Math.max(2, Math.min(60, parseInt(repTexto, 10) || 2))
+      : (esRecurrente ? null : 1);
+    // Gastos e ingresos recurrentes se programan como una serie: cada cuota se
+    // registra al llegar su fecha y el mismo id evita duplicarla al reintentar.
+    const programarGasto = esRecurrente;
+    const recurrenceId = programarGasto ? (finRecurrenceId ||= crypto.randomUUID()) : null;
+    const claseRecurrencia = finFormTipo;
 
-    const btn = document.getElementById('formSaveBtn');
     btn.disabled = true;
     btn.innerHTML = '<span class="spin"></span> Guardando...';
     hideEl('formAlertErr');
@@ -1264,32 +1471,54 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       let facturaPath = finEditingFacturaActual ? finEditingFacturaActual.path : null;
       let facturaNombre = finEditingFacturaActual ? finEditingFacturaActual.nombre : null;
 
-      if (finSelectedFile) {
+      const selectedFile = finSelectedFile;
+      if (programarGasto && finRecurrenceUpload?.file === selectedFile) {
+        facturaPath = finRecurrenceUpload.path;
+        facturaNombre = selectedFile.name;
+      } else if (selectedFile) {
         if (finEditingFacturaActual) {
           await db.storage.from('finanzas-facturas').remove([finEditingFacturaActual.path]);
         }
-        const path = `${finFormTipo}s/${crypto.randomUUID()}-${finSelectedFile.name}`;
-        const { error: upErr } = await db.storage.from('finanzas-facturas').upload(path, finSelectedFile);
+        const path = `${finFormTipo}s/${crypto.randomUUID()}-${selectedFile.name}`;
+        const { error: upErr } = await db.storage.from('finanzas-facturas').upload(path, selectedFile);
         if (upErr) throw new Error('No se pudo subir el PDF: ' + upErr.message);
         facturaPath = path;
-        facturaNombre = finSelectedFile.name;
+        facturaNombre = selectedFile.name;
+        if (programarGasto) finRecurrenceUpload = { file: selectedFile, path };
       }
 
-      const fnName = finFormTipo === 'gasto' ? 'finanzas_upsert_gasto' : 'finanzas_upsert_ingreso';
+      const datos = {
+        p_nombre: nombre,
+        p_tipo: tipo,
+        p_importe: importe,
+        p_fecha: fecha,
+        p_notas: notas || null,
+        p_factura_url: facturaPath,
+        p_factura_nombre: facturaNombre,
+        p_moneda: document.getElementById('formMoneda').value || 'EUR',
+      };
 
-      for (let i = 0; i < repeticiones; i++) {
-        const fechaOcurrencia = i === 0 ? fecha : finAddFrequency(fecha, frecuencia, i);
-        const { error } = await db.rpc(fnName, {
-          p_id: i === 0 ? finEditingId : null,
-          p_nombre: nombre,
-          p_tipo: tipo,
-          p_importe: importe,
-          p_fecha: fechaOcurrencia,
-          p_notas: notas || null,
-          p_factura_url: i === 0 ? facturaPath : null,
-          p_factura_nombre: i === 0 ? facturaNombre : null,
+      if (programarGasto) {
+        const { error } = await db.rpc('finanzas_programar_recurrencia', {
+          ...datos, p_clase: claseRecurrencia, p_id: recurrenceId, p_frecuencia: frecuencia, p_repeticiones: repeticiones,
         });
         if (error) throw error;
+        finCloseForm();
+        await finLoadData();
+        finShowToast(
+          (claseRecurrencia === 'gasto' ? 'Gasto' : 'Ingreso') + ' recurrente programado.',
+          () => finDeshacerSerie(recurrenceId, false),
+        );
+        return;
+      } else {
+        const fnName = finFormTipo === 'gasto' ? 'finanzas_upsert_gasto' : 'finanzas_upsert_ingreso';
+        for (let i = 0; i < repeticiones; i++) {
+          const ocurrencia = i === 0 ? datos : {
+            ...datos, p_fecha: finAddFrequency(fecha, frecuencia, i), p_factura_url: null, p_factura_nombre: null,
+          };
+          const { error } = await db.rpc(fnName, { ...ocurrencia, p_id: i === 0 ? finEditingId : null, p_importe_eur: importeEur });
+          if (error) throw error;
+        }
       }
 
       finCloseForm();
@@ -1311,14 +1540,196 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     await finLoadData();
   }
 
+  // ── Recurrencias (series de gastos e ingresos) ──
+  function finRenderRecurrentes() {
+    const wrap = document.getElementById('recurrentesWrap');
+    if (recurrenciasError) { wrap.innerHTML = emptyState('⚠️', 'No se pudieron cargar las recurrencias.'); return; }
+    if (!recurrencias.length) { wrap.innerHTML = emptyState('↻', 'No hay gastos ni ingresos recurrentes.'); return; }
+    wrap.innerHTML = `<table class="data-table">
+      <thead><tr>
+        <th>Nombre</th><th>Frecuencia</th><th>Importe</th><th>Cuotas</th><th>Próxima</th><th>Estado</th><th></th>
+      </tr></thead>
+      <tbody>
+        ${recurrencias.map(r => {
+          const esGasto = r.clase === 'gasto';
+          const estado = r.proxima_fecha
+            ? '<span class="type-tag badge-activo">Activa</span>'
+            : (r.detenida_at && (r.repeticiones == null || r.registradas < r.repeticiones)
+              ? '<span class="type-tag badge-pausado">Detenida</span>'
+              : '<span class="type-tag">Terminada</span>');
+          const pausaBtn = r.proxima_fecha
+            ? `<button class="icon-btn" title="Detener (conserva las cuotas registradas)" aria-label="Detener" onclick="finDetenerSerie('${r.id}')">⏸️</button>`
+            : (r.detenida_at && (r.repeticiones == null || r.registradas < r.repeticiones)
+              ? `<button class="icon-btn" title="Reanudar" aria-label="Reanudar" onclick="finReanudarSerie('${r.id}')">▶️</button>`
+              : '');
+          return `<tr>
+            <td data-label="Nombre"><strong>${escHtml(r.nombre)}</strong>
+              <div class="rec-sub">${esGasto ? 'Gasto' : 'Ingreso'}${r.tipo ? ' · ' + escHtml(r.tipo) : ''} · ${escHtml(r.creado_por_nombre || r.creado_por_email || '—')}</div></td>
+            <td data-label="Frecuencia">${FIN_FRECUENCIAS[r.frecuencia] || escHtml(r.frecuencia)}</td>
+            <td data-label="Importe" class="${esGasto ? 'amount-gasto' : 'amount-ingreso'}">${esGasto ? '-' : '+'}${fmtMoneda(r.importe, r.moneda)}</td>
+            <td data-label="Cuotas">${r.repeticiones == null ? r.registradas + ' (sin fin)' : r.registradas + ' de ' + r.repeticiones}</td>
+            <td data-label="Próxima">${r.proxima_fecha ? fmtDate(r.proxima_fecha) : '—'}</td>
+            <td data-label="Estado">${estado}</td>
+            <td data-label="">
+              <div class="row-actions">
+                <button class="icon-btn" title="Editar serie" aria-label="Editar serie" onclick="finOpenSerie('${r.id}')">✏️</button>
+                ${pausaBtn}
+                <button class="icon-btn" title="Deshacer: borra la serie y sus cuotas registradas" aria-label="Deshacer serie" onclick="finDeshacerSerie('${r.id}', true)">↩️</button>
+              </div>
+            </td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>`;
+  }
+
+  function finOpenSerie(id) {
+    const r = recurrencias.find(x => x.id === id);
+    if (!r) return;
+    finSerieEditando = r;
+    const bloqueada = r.registradas > 0;
+    document.getElementById('serieModalTitle').textContent = 'Editar ' + (r.clase === 'gasto' ? 'gasto' : 'ingreso') + ' recurrente';
+    document.getElementById('serieNombre').value = r.nombre;
+    document.getElementById('serieTipo').value = r.tipo || '';
+    document.getElementById('serieImporte').value = r.importe;
+    document.getElementById('serieMoneda').value = r.moneda || 'EUR';
+    document.getElementById('serieFecha').value = r.fecha_inicio;
+    document.getElementById('serieFrecuencia').value = r.frecuencia;
+    document.getElementById('serieFecha').disabled = bloqueada;
+    document.getElementById('serieFrecuencia').disabled = bloqueada;
+    document.getElementById('serieBloqueoAviso').hidden = !bloqueada;
+    const reps = document.getElementById('serieRepeticiones');
+    reps.value = r.repeticiones ?? '';
+    reps.min = Math.max(2, r.registradas);
+    document.getElementById('serieNotas').value = r.notas || '';
+    document.getElementById('serieAplicar').checked = false;
+    document.getElementById('serieAplicarWrap').style.display = bloqueada ? 'flex' : 'none';
+    document.getElementById('serieAplicarLabel').textContent = r.registradas === 1
+      ? 'Aplicar también a la cuota ya registrada'
+      : `Aplicar también a las ${r.registradas} cuotas ya registradas`;
+    hideEl('serieAlertErr');
+    document.getElementById('serieModal').classList.add('show');
+  }
+
+  function finCloseSerie() {
+    document.getElementById('serieModal').classList.remove('show');
+    finSerieEditando = null;
+  }
+
+  async function finSaveSerie() {
+    const r = finSerieEditando;
+    const btn = document.getElementById('serieSaveBtn');
+    if (!r || btn.disabled) return;
+    const nombre = document.getElementById('serieNombre').value.trim();
+    const tipo = document.getElementById('serieTipo').value.trim();
+    const importe = finEvalMathExpression(document.getElementById('serieImporte').value);
+    const repTexto = String(document.getElementById('serieRepeticiones').value ?? '').trim();
+    const repeticiones = repTexto ? parseInt(repTexto, 10) : null;
+    if (!nombre || isNaN(importe) || importe < 0) {
+      showErr('serieAlertErr', 'Completa nombre e importe.');
+      return;
+    }
+    if (repeticiones !== null && !(repeticiones >= Math.max(2, r.registradas) && repeticiones <= 60)) {
+      showErr('serieAlertErr', `Las repeticiones deben estar entre ${Math.max(2, r.registradas)} y 60.`);
+      return;
+    }
+    const bloqueada = r.registradas > 0;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spin"></span> Guardando...';
+    hideEl('serieAlertErr');
+    try {
+      const { error } = await db.rpc('finanzas_update_recurrencia', {
+        p_id: r.id,
+        p_nombre: nombre,
+        p_tipo: tipo,
+        p_importe: importe,
+        p_notas: document.getElementById('serieNotas').value.trim() || null,
+        p_repeticiones: repeticiones,
+        p_fecha: bloqueada ? null : document.getElementById('serieFecha').value || null,
+        p_frecuencia: bloqueada ? null : document.getElementById('serieFrecuencia').value,
+        p_aplicar_registradas: bloqueada && document.getElementById('serieAplicar').checked,
+        p_moneda: document.getElementById('serieMoneda').value || 'EUR',
+      });
+      if (error) throw error;
+      finCloseSerie();
+      await finLoadData();
+      finShowToast('Recurrencia actualizada.');
+    } catch (err) {
+      showErr('serieAlertErr', err.message || 'No se pudo guardar.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Guardar cambios';
+    }
+  }
+
+  async function finDetenerSerie(id) {
+    const { error } = await db.rpc('finanzas_detener_recurrencia', { p_id: id });
+    if (error) { alert('No se pudo detener: ' + error.message); return; }
+    await finLoadData();
+    finShowToast('Recurrencia detenida. Las cuotas registradas se conservan.', () => finReanudarSerie(id));
+  }
+
+  async function finReanudarSerie(id) {
+    const { error } = await db.rpc('finanzas_reanudar_recurrencia', { p_id: id });
+    if (error) { alert('No se pudo reanudar: ' + error.message); return; }
+    await finLoadData();
+    finShowToast('Recurrencia reanudada.');
+  }
+
+  async function finDeshacerSerie(id, confirmar) {
+    const r = recurrencias.find(x => x.id === id);
+    if (confirmar) {
+      const cuotas = r ? r.registradas : 0;
+      const detalle = cuotas
+        ? `Se borrarán también las ${cuotas} cuota${cuotas === 1 ? '' : 's'} ya registrada${cuotas === 1 ? '' : 's'}.`
+        : 'Todavía no hay cuotas registradas.';
+      if (!confirm(`¿Deshacer la recurrencia «${r ? r.nombre : ''}»? ${detalle} Esta acción no se puede deshacer.`)) return;
+    }
+    const { data, error } = await db.rpc('finanzas_eliminar_recurrencia', { p_id: id });
+    if (error) { alert('No se pudo deshacer: ' + error.message); return; }
+    const rutas = (data || []).map(x => (typeof x === 'string' ? x : Object.values(x)[0])).filter(Boolean);
+    if (rutas.length) await db.storage.from('finanzas-facturas').remove(rutas);
+    await finLoadData();
+    finShowToast('Recurrencia deshecha.');
+  }
+
+  function finShowToast(texto, onUndo) {
+    const toast = document.getElementById('finToast');
+    const btn = document.getElementById('finToastBtn');
+    document.getElementById('finToastText').textContent = texto;
+    btn.hidden = !onUndo;
+    btn.disabled = false;
+    btn.onclick = onUndo ? async () => {
+      btn.disabled = true;
+      clearTimeout(finToastTimer);
+      toast.classList.remove('show');
+      await onUndo();
+    } : null;
+    toast.classList.add('show');
+    clearTimeout(finToastTimer);
+    finToastTimer = setTimeout(() => toast.classList.remove('show'), onUndo ? 10000 : 4000);
+  }
+
   async function finViewFactura(path) {
     const { data, error } = await db.storage.from('finanzas-facturas').createSignedUrl(path, 3600);
     if (error || !data?.signedUrl) { alert('No se pudo abrir la factura.'); return; }
     window.open(data.signedUrl, '_blank');
   }
 
+  // Admite coma o punto como decimal (12,5 · 12.5) y miles (1.234,56 · 1,234.56):
+  // con los dos signos, el último es el decimal; un signo repetido es de miles.
+  function finNormalizarNumero(n) {
+    const ultimo = Math.max(n.lastIndexOf(','), n.lastIndexOf('.'));
+    if (ultimo < 0) return n;
+    const sep = n[ultimo];
+    if (n.includes(',') && n.includes('.')) {
+      return n.slice(0, ultimo).replace(/[.,]/g, '') + '.' + n.slice(ultimo + 1);
+    }
+    return n.split(sep).length > 2 ? n.split(sep).join('') : n.replace(sep, '.');
+  }
+
   function finEvalMathExpression(expr) {
-    const clean = String(expr || '').trim();
+    const clean = String(expr || '').replace(/€/g, '').trim().replace(/[0-9.,]+/g, finNormalizarNumero);
     if (!clean) return NaN;
     if (!/^[0-9+\-*/().\s]+$/.test(clean)) return NaN;
     try {
@@ -1337,13 +1748,19 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     if (!isNaN(result)) el.value = result;
   }
 
+  // Trabaja en fecha local: toISOString() pasa a UTC y en España devuelve el día anterior.
+  // Mensual/anual se ajustan al último día del mes (31 ene → 28 feb → 31 mar), sin saltar de mes.
   function finAddFrequency(fechaBase, frecuencia, i) {
-    const d = new Date(fechaBase + 'T00:00:00');
-    if (frecuencia === 'semanal') d.setDate(d.getDate() + 7 * i);
-    else if (frecuencia === 'quincenal') d.setDate(d.getDate() + 14 * i);
-    else if (frecuencia === 'anual') d.setFullYear(d.getFullYear() + i);
-    else d.setMonth(d.getMonth() + i);
-    return d.toISOString().slice(0, 10);
+    const [y, m, dia] = fechaBase.split('-').map(Number);
+    let d;
+    if (frecuencia === 'semanal' || frecuencia === 'quincenal') {
+      d = new Date(y, m - 1, dia + (frecuencia === 'semanal' ? 7 : 14) * i);
+    } else {
+      const meses = frecuencia === 'anual' ? 12 * i : i;
+      const ultimoDia = new Date(y, m - 1 + meses + 1, 0).getDate();
+      d = new Date(y, m - 1 + meses, Math.min(dia, ultimoDia));
+    }
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   }
 
   // ══════════════════════════════════════════════════════════════════════════════
@@ -1383,7 +1800,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <tbody>
         ${respuestas.map(r => `
           <tr>
-            <td data-label="Agencia"><strong>${escHtml(r.nombre_agencia)}</strong>${r.razon_social ? `<div style="font-size:11.5px;color:#999">${escHtml(r.razon_social)}</div>` : ''}</td>
+            <td data-label="Agencia"><strong>${escHtml(r.nombre_agencia)}</strong>${r.razon_social ? `<div style="font-size:11.5px;color:#999">${escHtml(r.razon_social)}</div>` : ''}${r.datos && Object.keys(r.datos).length ? `<div><a class="factura-link" href="#" onclick="altaVerFicha('${escJs(r.id)}');return false;">📋 Ficha completa</a></div>` : ''}</td>
             <td data-label="Fiscal">${r.nif ? escHtml(r.nif) : '<span class="no-factura">—</span>'}</td>
             <td data-label="Persona">${escHtml(r.persona_rellena)}</td>
             <td data-label="Contacto">${escHtml(r.email_contacto || '—')}${r.telefono_admin ? `<div style="font-size:11.5px;color:#999">${escHtml(r.telefono_admin)}</div>` : ''}${r.telefono_whatsapp ? `<div style="font-size:11.5px;color:#999">WA: ${escHtml(r.telefono_whatsapp)}</div>` : ''}</td>
@@ -1397,6 +1814,277 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         `).join('')}
       </tbody>
     </table>`;
+  }
+
+  let altaFichaTexto = '';
+
+  function altaFichaSecciones(d) {
+    const e = d.empresa || {}, rep = d.representante, c = d.contacto || {}, a = d.administrador || {};
+    const s = d.sepa || {}, cfg = d.configuracion || {};
+    const domicilio = [e.direccion, e.piso_puerta].filter(Boolean).join(', ');
+    const secciones = [
+      ['Contrato y facturas', [
+        ['Tipo', e.tipo === 'sociedad' ? 'Sociedad' : 'Autónomo'],
+        [e.tipo === 'sociedad' ? 'Razón social' : 'Nombre y apellidos', e.razon_social],
+        ['Nombre comercial', e.nombre_comercial],
+        [e.tipo === 'sociedad' ? 'CIF' : 'NIF', e.nif],
+        ['Domicilio', domicilio],
+        ['CP · Localidad · Provincia', [e.cp, e.localidad, e.provincia].filter(Boolean).join(' · ')],
+        ['País', e.pais],
+        ...(rep ? [['Representante legal', rep.nombre], ['DNI/NIE representante', rep.dni], ['Cargo', rep.cargo]] : []),
+        ['Email de contacto', c.email],
+        ['Teléfono de contacto', c.telefono],
+        ['Email de facturación', c.email_facturacion || c.email],
+      ]],
+      ['Mandato SEPA (deudor)', [
+        ['Titular de la cuenta', s.titular],
+        ['Domicilio del titular', s.direccion],
+        ['CP · Localidad · Provincia', [s.cp, s.localidad, s.provincia].filter(Boolean).join(' · ')],
+        ['País', s.pais],
+        ['IBAN', s.iban],
+        ['BIC', s.bic],
+      ]],
+      ['Nuevo tenant (Superadmin)', [
+        ['Nombre en Nize', e.nombre_comercial],
+        ['Administrador', [a.nombre, a.apellidos].filter(Boolean).join(' ')],
+        ['Email de acceso', a.email],
+        ['Teléfono', a.telefono],
+        ['Nombre fiscal (factura)', e.razon_social],
+        ['NIF (factura)', e.nif],
+        ['Dirección (factura)', [domicilio, [e.cp, e.localidad].filter(Boolean).join(' '), e.provincia].filter(Boolean).join(', ')],
+        ['IBAN cobro inquilinos', cfg.iban_inquilinos],
+        ['Banco', cfg.banco],
+        ['WhatsApp de avisos', cfg.telefono_whatsapp],
+        ['Nº de inmuebles', cfg.num_inmuebles],
+        ['Otras personas con acceso', cfg.otros_usuarios],
+      ]],
+    ];
+    if (d.notas) secciones.push(['Notas', [['Notas', d.notas]]]);
+    return secciones;
+  }
+
+  function altaVerFicha(id) {
+    const r = respuestas.find(x => x.id === id);
+    if (!r) return;
+    const secciones = altaFichaSecciones(r.datos || {});
+    altaFichaTexto = secciones.map(([t, filas]) =>
+      `${t.toUpperCase()}\n` + filas.filter(([, v]) => v !== null && v !== undefined && v !== '').map(([k, v]) => `${k}: ${v}`).join('\n')
+    ).join('\n\n');
+    document.getElementById('altaFichaTitle').textContent = r.nombre_agencia;
+    document.getElementById('altaFichaBody').innerHTML = secciones.map(([t, filas]) => `
+      <h4 style="margin:18px 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:#999">${escHtml(t)}</h4>
+      <table class="data-table"><tbody>
+        ${filas.map(([k, v]) => `<tr><td style="width:40%;color:#999">${escHtml(k)}</td><td style="white-space:pre-wrap;user-select:all">${v !== null && v !== undefined && v !== '' ? escHtml(String(v)) : '<span class="no-factura">—</span>'}</td></tr>`).join('')}
+      </tbody></table>`).join('');
+    altaDocsPrecargar(r);
+    document.getElementById('altaFichaModal').classList.add('show');
+  }
+
+  // ── Contrato (Word) y mandato SEPA (PDF) a partir de las plantillas privadas ──
+  // Apps Script que rellena la plantilla de Google Docs y devuelve el PDF (scripts/apps-script-documentos.gs)
+  const ALTA_DOCS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzUHV_yX12Y75Pxf_CjWRB6jJ2E9K_8A6TjmQpzbPyYm2Vbf5CJBjtTQwXXWKNQEsqlog/exec';
+  const ALTA_PLANTILLA_SEPA = 'plantillas/mandato-sepa.pdf';
+  const ALTA_DOCS_KEY = 'altaDocsUltimos';
+  let altaDocsFicha = null;
+
+  // "0002/26" -> "0003/26"; "AUTOMANIZE-001" -> "AUTOMANIZE-002"
+  function altaSiguiente(v) {
+    return String(v || '').replace(/\d+/, n => String(Number(n) + 1).padStart(n.length, '0'));
+  }
+
+  function altaMensualPorTramo(num, t1, t2) {
+    if (!num || !t1 || !t2) return null;
+    if (num <= 50) return t1;
+    if (num <= 100) return t2;
+    return t2 + 47 * Math.ceil((num - 100) / 50);
+  }
+
+  function altaDocsActualizarMensual() {
+    const num = altaDocsFicha?.datos?.configuracion?.num_inmuebles;
+    const m = altaMensualPorTramo(num, Number(document.getElementById('docTramo1').value), Number(document.getElementById('docTramo2').value));
+    if (m !== null) document.getElementById('docMensual').value = m;
+    document.getElementById('docMensualHint').textContent = num ? `Según el tramo: ${num} inmuebles` : 'El cliente no indicó el nº de inmuebles';
+  }
+
+  function altaDocsPrecargar(r) {
+    altaDocsFicha = r;
+    const u = JSON.parse(localStorage.getItem(ALTA_DOCS_KEY) || '{}');
+    const $d = id => document.getElementById(id);
+    $d('docOferta').value = u.oferta ? altaSiguiente(u.oferta) : '';
+    $d('docRefSepa').value = u.refSepa ? altaSiguiente(u.refSepa) : '';
+    $d('docFecha').value = new Date().toISOString().slice(0, 10);
+    $d('docMontaje').value = u.montaje ?? 2436;
+    $d('docPlan').value = u.plan ?? 'ELITE GOLD';
+    $d('docTramo1').value = u.tramo1 ?? 106;
+    $d('docTramo2').value = u.tramo2 ?? 147;
+    $d('docErr').style.display = 'none';
+    $d('docTramo1').oninput = $d('docTramo2').oninput = altaDocsActualizarMensual;
+    altaDocsActualizarMensual();
+
+    // Texto exacto que va en cada documento; se puede retocar antes de generarlo
+    const d = r.datos || {}, e = d.empresa || {}, c = d.contacto || {}, s = d.sepa || {};
+    const localidad = [e.localidad, e.provincia && e.provincia !== e.localidad ? e.provincia : ''].filter(Boolean).join(', ');
+    altaDocsCampos('docCamposContrato', [
+      ['CLIENTE_NOMBRE', 'Nombre o razón social', e.razon_social],
+      ['CLIENTE_DIRECCION', 'Dirección', [e.direccion, e.piso_puerta].filter(Boolean).join(', ')],
+      ['CLIENTE_CP_LOCALIDAD', 'CP - Localidad', `${altaCpContrato(e.cp)} - ${localidad}`],
+      ['CLIENTE_DOC', 'NIF / CIF', `${e.tipo === 'sociedad' ? 'CIF' : 'NIF'}: ${e.nif || ''}`],
+      ['CLIENTE_TEL', 'Teléfono', altaTelContrato(c.telefono)],
+      ['CLIENTE_EMAIL', 'Correo', c.email],
+      ['VB_NOMBRE', 'Nombre en la firma (V.º B.º)', String(e.razon_social || '').toLocaleUpperCase('es-ES')],
+    ]);
+    const fechaLocalidad = () => `${altaFechaEs($d('docFecha').value)} - ${s.localidad || ''}`;
+    altaDocsCampos('docCamposSepa', [
+      ['Nombre_Deudor', 'Titular', s.titular],
+      ['Direccion_Deudor', 'Dirección', s.direccion],
+      ['CP-Poblacion-Provincia_Deudor', 'CP - Población - Provincia', [s.cp, s.localidad, s.provincia].filter(Boolean).join(' - ')],
+      ['Pais_Deudor', 'País', s.pais],
+      ['IBAN', 'IBAN', String(s.iban || '').replace(/(.{4})/g, '$1 ').trim()],
+      ['BIC', 'BIC', s.bic],
+      ['Fecha_-_Localidad', 'Fecha - Localidad de firma', fechaLocalidad()],
+    ]);
+    $d('docFecha').oninput = () => { document.querySelector('#docCamposSepa [data-k="Fecha_-_Localidad"]').value = fechaLocalidad(); };
+  }
+
+  function altaDocsCampos(id, campos) {
+    const el = document.getElementById(id);
+    el.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:0 12px';
+    el.innerHTML = campos.map(([k, label, v]) =>
+      `<div class="field"><label class="field-label">${escHtml(label)}</label><input type="text" data-k="${escHtml(k)}" value="${escHtml(v ?? '')}" /></div>`
+    ).join('');
+  }
+
+  function altaDocsLeerCampos(id) {
+    return Object.fromEntries([...document.querySelectorAll(`#${id} [data-k]`)].map(i => [i.dataset.k, i.value.trim()]));
+  }
+
+  function altaDocsLeer() {
+    const v = id => document.getElementById(id).value.trim();
+    const p = {
+      oferta: v('docOferta'), fecha: v('docFecha'), montaje: Number(v('docMontaje')), plan: v('docPlan'),
+      tramo1: Number(v('docTramo1')), tramo2: Number(v('docTramo2')), mensual: Number(v('docMensual')), refSepa: v('docRefSepa'),
+    };
+    return p;
+  }
+
+  function altaDocsError(msg) {
+    const el = document.getElementById('docErr');
+    el.textContent = msg;
+    el.style.display = msg ? 'block' : 'none';
+  }
+
+  function altaDocsGuardarUltimos(cambios) {
+    const u = JSON.parse(localStorage.getItem(ALTA_DOCS_KEY) || '{}');
+    localStorage.setItem(ALTA_DOCS_KEY, JSON.stringify({ ...u, ...cambios }));
+  }
+
+  function altaCargarScript(src, global) {
+    if (window[global]) return Promise.resolve();
+    return new Promise((ok, ko) => {
+      const s = document.createElement('script');
+      s.src = src; s.onload = ok; s.onerror = () => ko(new Error('No se pudo cargar ' + global));
+      document.head.appendChild(s);
+    });
+  }
+
+  async function altaBajarPlantilla(path) {
+    const { data, error } = await db.storage.from('onboarding-archivos').download(path);
+    if (error || !data) throw new Error('No se encontró la plantilla ' + path);
+    return data.arrayBuffer();
+  }
+
+  function altaDescargarBlob(blob, nombre) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = nombre.replace(/[\\/:*?"<>|]/g, '-');
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+
+  const altaFechaEs = iso => iso ? iso.split('-').reverse().join('/') : '';
+  // 2436 -> "2.436’00" (formato del contrato)
+  function altaImporteContrato(n) {
+    const [e, c] = Number(n).toFixed(2).split('.');
+    return `${e.replace(/\B(?=(\d{3})+(?!\d))/g, '.')}’${c}`;
+  }
+  // 106 -> "106"; 106.5 -> "106,50"
+  const altaImporteTramo = n => Number.isInteger(Number(n)) ? String(n) : Number(n).toFixed(2).replace('.', ',');
+  // "30201" -> "30.201"
+  const altaCpContrato = cp => /^\d{5}$/.test(cp || '') ? `${cp.slice(0, 2)}.${cp.slice(2)}` : (cp || '');
+  // "643633847" -> "+34 643 63 38 47"
+  function altaTelContrato(t) {
+    const d = String(t || '').replace(/[^\d+]/g, '').replace(/^\+?34(?=\d{9}$)/, '');
+    return /^\d{9}$/.test(d) ? `+34 ${d.slice(0, 3)} ${d.slice(3, 5)} ${d.slice(5, 7)} ${d.slice(7)}` : String(t || '');
+  }
+  async function altaDescargarContrato(btn) {
+    altaDocsError('');
+    const p = altaDocsLeer();
+    if (!p.oferta || !p.fecha || !p.montaje || !p.tramo1 || !p.tramo2 || !p.mensual) {
+      altaDocsError('Rellena nº de oferta, fecha, montaje, tramos y mensualidad.'); return;
+    }
+    if (!ALTA_DOCS_SCRIPT_URL) { altaDocsError('Falta configurar el Apps Script de documentos (ALTA_DOCS_SCRIPT_URL).'); return; }
+    const txt = btn.textContent; btn.disabled = true; btn.textContent = 'Generando…';
+    try {
+      const [mensE, mensC] = altaImporteContrato(p.mensual).split('’');
+      const cliente = altaDocsLeerCampos('docCamposContrato');
+      const valores = {
+        ...cliente,
+        OFERTA_NUM: p.oferta,
+        FECHA: altaFechaEs(p.fecha),
+        MONTAJE: altaImporteContrato(p.montaje),
+        MENSUAL_E: mensE,
+        MENSUAL_C: mensC,
+        TRAMO1: altaImporteTramo(p.tramo1),
+        TRAMO2: altaImporteTramo(p.tramo2),
+      };
+      const nombre = `${cliente.CLIENTE_NOMBRE || altaDocsFicha.nombre_agencia} _ Oferta Comercial _ Automanize${p.plan ? ' _ ' + p.plan : ''}`;
+      const { data: ses } = await db.auth.getSession();
+      // text/plain para que el navegador no haga preflight: Apps Script no lo admite
+      const res = await fetch(ALTA_DOCS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ tipo: 'contrato', token: ses?.session?.access_token, nombre, valores }),
+      });
+      const out = await res.json();
+      if (!out.ok) throw new Error(out.error || 'No se pudo generar el contrato.');
+      const bin = Uint8Array.from(atob(out.pdf), ch => ch.charCodeAt(0));
+      altaDescargarBlob(new Blob([bin], { type: 'application/pdf' }), `${nombre}.pdf`);
+      altaDocsGuardarUltimos({ oferta: p.oferta, montaje: p.montaje, plan: p.plan, tramo1: p.tramo1, tramo2: p.tramo2 });
+    } catch (err) {
+      altaDocsError(err.message || 'No se pudo generar el contrato.');
+    } finally {
+      btn.disabled = false; btn.textContent = txt;
+    }
+  }
+
+  async function altaDescargarSepa(btn) {
+    altaDocsError('');
+    const p = altaDocsLeer();
+    const s = altaDocsLeerCampos('docCamposSepa');
+    if (!p.refSepa) { altaDocsError('Rellena la referencia del mandato.'); return; }
+    const txt = btn.textContent; btn.disabled = true; btn.textContent = 'Generando…';
+    try {
+      await altaCargarScript('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js', 'PDFLib');
+      const pdf = await PDFLib.PDFDocument.load(await altaBajarPlantilla(ALTA_PLANTILLA_SEPA));
+      const form = pdf.getForm();
+      const set = (campo, v) => form.getTextField(`topmostSubform[0].Page1[0].${campo}[0]`).setText(String(v || ''));
+      set('Referencia', p.refSepa);
+      for (const [campo, v] of Object.entries(s)) set(campo, v);
+      form.getRadioGroup('topmostSubform[0].Page1[0].Pago[0]').select('0'); // pago recurrente
+      const bytes = await pdf.save();
+      altaDescargarBlob(new Blob([bytes], { type: 'application/pdf' }), `Mandato SEPA _ ${s.Nombre_Deudor || altaDocsFicha.nombre_agencia} _ ${p.refSepa}.pdf`);
+      altaDocsGuardarUltimos({ refSepa: p.refSepa });
+    } catch (err) {
+      altaDocsError(err.message || 'No se pudo generar el SEPA.');
+    } finally {
+      btn.disabled = false; btn.textContent = txt;
+    }
+  }
+
+  async function altaCopiarFicha(btn) {
+    try { await navigator.clipboard.writeText(altaFichaTexto); btn.textContent = 'Copiado ✓'; }
+    catch { btn.textContent = 'No se pudo copiar'; }
+    setTimeout(() => { btn.textContent = 'Copiar todo'; }, 2000);
   }
 
   function altaRenderArchivos(archivos) {
@@ -1414,12 +2102,20 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     const wrap = document.getElementById('tokensWrap');
     if (!tokens.length) { wrap.innerHTML = ''; return; }
 
-    wrap.innerHTML = `<table class="data-table" style="margin-top:8px">
+    // Enlace general: siempre el mismo, cada envío llega como una solicitud aparte
+    const general = tokens.find(t => t.reutilizable);
+    const linkGeneral = general ? `${location.origin}/alta-agencia` : '';
+    wrap.innerHTML = (general ? `<div style="background:#fafafa;border:1px solid #eee;border-radius:12px;padding:16px;margin:8px 0 16px">
+        <div style="font-weight:700;margin-bottom:4px">Enlace general (siempre el mismo)</div>
+        <div style="font-size:12.5px;color:#999;margin-bottom:10px">Sirve para cualquier cliente y no caduca. Cada envío llega a «Solicitudes recibidas»; si no lo apruebas, no pasa nada.</div>
+        <div style="display:flex;gap:8px"><input type="text" readonly value="${escHtml(linkGeneral)}" style="flex:1" onclick="this.select()" />
+        <button class="btn btn-ghost btn-sm" onclick="navigator.clipboard.writeText('${escJs(linkGeneral)}').then(() => { this.textContent = 'Copiado ✓'; })">Copiar</button></div>
+      </div>` : '') + `<table class="data-table" style="margin-top:8px">
       <thead><tr>
         <th>Agencia</th><th>Contacto</th><th>Estado</th><th>Creado</th><th>Por</th><th></th>
       </tr></thead>
       <tbody>
-        ${tokens.map(t => `
+        ${tokens.filter(t => !t.reutilizable).map(t => `
           <tr>
             <td data-label="Agencia"><strong>${escHtml(t.nombre_agencia)}</strong></td>
             <td data-label="Contacto">${escHtml(t.email_contacto || '—')}</td>
