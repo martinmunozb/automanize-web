@@ -592,8 +592,15 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <datalist id="tipoSuggestions"></datalist>
         </div>
         <div class="field">
-          <label class="field-label">Importe (€)</label>
-          <input type="text" inputmode="decimal" id="formImporte" placeholder="0,00 o ej. 150+50*2" onblur="finEvalImporteField()" />
+          <label class="field-label">Importe</label>
+          <div style="display:flex;gap:6px">
+            <input type="text" inputmode="decimal" id="formImporte" placeholder="0,00 o ej. 150+50*2" onblur="finEvalImporteField()" style="flex:1;min-width:0" />
+            <select id="formMoneda" aria-label="Moneda" style="width:auto" onchange="finToggleMonedaAyuda()">
+              <option value="EUR">€</option>
+              <option value="USD">$</option>
+            </select>
+          </div>
+          <p id="formMonedaAyuda" hidden style="font-size:12px;margin-top:6px">Se pasa a euros con el cambio del BCE de la fecha (en recurrentes, el de cada cuota).</p>
         </div>
       </div>
       <div class="field">
@@ -659,8 +666,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <input type="text" id="serieTipo" list="tipoSuggestions" />
         </div>
         <div class="field">
-          <label class="field-label">Importe por cuota (€)</label>
-          <input type="text" inputmode="decimal" id="serieImporte" />
+          <label class="field-label">Importe por cuota</label>
+          <div style="display:flex;gap:6px">
+            <input type="text" inputmode="decimal" id="serieImporte" style="flex:1;min-width:0" />
+            <select id="serieMoneda" aria-label="Moneda" style="width:auto">
+              <option value="EUR">€</option>
+              <option value="USD">$</option>
+            </select>
+          </div>
         </div>
       </div>
       <div class="row-2">
@@ -1121,6 +1134,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
   // ══════════════════════════════ HELPERS (compartidos) ══════════════════════════════
   function fmtMoney(n) { return Number(n || 0).toLocaleString('es-ES', { style: 'currency', currency: 'EUR' }); }
+  function fmtMoneda(n, moneda) { return Number(n || 0).toLocaleString('es-ES', { style: 'currency', currency: moneda || 'EUR' }); }
   function fmtDate(d) { return new Date(d + 'T00:00:00').toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' }); }
   function fmtDateTime(d) { return new Date(d).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
   function fmtMes(mesStr) { return new Date(mesStr + 'T00:00:00').toLocaleDateString('es-ES', { month: 'short', year: 'numeric' }); }
@@ -1261,7 +1275,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <td data-label="Nombre"><strong>${escHtml(r.nombre)}</strong>${r.recurrencia_id ? '<span class="rec-tag" title="Cuota de una serie recurrente">↻ Recurrente</span>' : ''}${r.notas ? `<div style="font-size:11.5px;color:#999;margin-top:2px">${escHtml(r.notas)}</div>` : ''}</td>
             <td data-label="Tipo">${r.tipo ? `<span class="type-tag">${escHtml(r.tipo)}</span>` : '—'}</td>
             <td data-label="Fecha">${fmtDate(r.fecha)}</td>
-            <td data-label="Importe" class="${amountClass}">${sign}${fmtMoney(r.importe)}</td>
+            <td data-label="Importe" class="${amountClass}">${sign}${fmtMoney(r.importe)}${r.moneda === 'USD' ? `<div class="rec-sub" title="1 € = ${r.tipo_cambio} $">${fmtMoneda(r.importe_original, 'USD')}</div>` : ''}</td>
             <td data-label="Factura">${r.factura_url
               ? `<a class="factura-link" href="#" onclick="finViewFactura('${escJs(r.factura_url)}');return false;">📄 Ver PDF</a>`
               : `<span class="no-factura">Sin factura</span>`}</td>
@@ -1332,7 +1346,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     document.getElementById('formNombre').value = record ? record.nombre : '';
     document.getElementById('nombreSuggestions').innerHTML = finUltimosNombres(tipo).map(n => `<option value="${escHtml(n)}">`).join('');
     document.getElementById('formTipo').value = record ? record.tipo : '';
-    document.getElementById('formImporte').value = record ? record.importe : '';
+    // En dólares se edita el importe original; el servidor lo pasa a euros.
+    document.getElementById('formMoneda').value = record?.moneda || 'EUR';
+    document.getElementById('formImporte').value = record ? (record.moneda === 'USD' ? record.importe_original : record.importe) : '';
+    finToggleMonedaAyuda();
     document.getElementById('formFecha').value = record ? record.fecha : finToday();
     document.getElementById('formNotas').value = record ? (record.notas || '') : '';
     document.getElementById('formFile').value = '';
@@ -1354,6 +1371,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
     hideEl('formAlertErr');
     document.getElementById('formModal').classList.add('show');
+  }
+
+  function finToggleMonedaAyuda() {
+    document.getElementById('formMonedaAyuda').hidden = document.getElementById('formMoneda').value !== 'USD';
   }
 
   function finToggleRecurrenteOpts() {
@@ -1451,6 +1472,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         p_notas: notas || null,
         p_factura_url: facturaPath,
         p_factura_nombre: facturaNombre,
+        p_moneda: document.getElementById('formMoneda').value || 'EUR',
       };
 
       if (programarGasto) {
@@ -1521,7 +1543,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <td data-label="Nombre"><strong>${escHtml(r.nombre)}</strong>
               <div class="rec-sub">${esGasto ? 'Gasto' : 'Ingreso'}${r.tipo ? ' · ' + escHtml(r.tipo) : ''} · ${escHtml(r.creado_por_nombre || r.creado_por_email || '—')}</div></td>
             <td data-label="Frecuencia">${FIN_FRECUENCIAS[r.frecuencia] || escHtml(r.frecuencia)}</td>
-            <td data-label="Importe" class="${esGasto ? 'amount-gasto' : 'amount-ingreso'}">${esGasto ? '-' : '+'}${fmtMoney(r.importe)}</td>
+            <td data-label="Importe" class="${esGasto ? 'amount-gasto' : 'amount-ingreso'}">${esGasto ? '-' : '+'}${fmtMoneda(r.importe, r.moneda)}</td>
             <td data-label="Cuotas">${r.repeticiones == null ? r.registradas + ' (sin fin)' : r.registradas + ' de ' + r.repeticiones}</td>
             <td data-label="Próxima">${r.proxima_fecha ? fmtDate(r.proxima_fecha) : '—'}</td>
             <td data-label="Estado">${estado}</td>
@@ -1547,6 +1569,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     document.getElementById('serieNombre').value = r.nombre;
     document.getElementById('serieTipo').value = r.tipo || '';
     document.getElementById('serieImporte').value = r.importe;
+    document.getElementById('serieMoneda').value = r.moneda || 'EUR';
     document.getElementById('serieFecha').value = r.fecha_inicio;
     document.getElementById('serieFrecuencia').value = r.frecuencia;
     document.getElementById('serieFecha').disabled = bloqueada;
@@ -1602,6 +1625,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         p_fecha: bloqueada ? null : document.getElementById('serieFecha').value || null,
         p_frecuencia: bloqueada ? null : document.getElementById('serieFrecuencia').value,
         p_aplicar_registradas: bloqueada && document.getElementById('serieAplicar').checked,
+        p_moneda: document.getElementById('serieMoneda').value || 'EUR',
       });
       if (error) throw error;
       finCloseSerie();

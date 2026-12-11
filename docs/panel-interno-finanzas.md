@@ -5,6 +5,24 @@ opcionales (sin tipo se guarda vacío). El importe admite coma o punto como
 decimal (`12,50` o `12.50`), separador de miles (`1.234,56`), el símbolo € y
 operaciones (`150+50*2`).
 
+## Dólares
+
+Junto al importe se elige € o $. En dólares, el servidor guarda el importe
+original (`importe_original`), el cambio aplicado (`tipo_cambio`, dólares por
+euro) y en `importe` el valor en euros, que es el que cuenta en totales y
+balance. El cambio es el del BCE de la fecha del movimiento; fines de semana,
+festivos y fechas futuras usan el último publicado antes. La tabla muestra los
+euros y, debajo, los dólares. Las series en $ guardan el importe en dólares y
+cada cuota se convierte con el cambio de su fecha; «Aplicar también a las
+cuotas ya registradas» las recalcula con el cambio de la fecha de cada una.
+
+Los cambios viven en `finanazas_nize.tipos_cambio` (histórico desde el
+31/12/2024 cargado al publicar). El cron `finanzas-tipo-cambio` (cada hora, en
+el minuto 7) pide el último a `api.frankfurter.dev` mediante `pg_net` y guarda
+la respuesta en la ejecución siguiente. Sin cambio para una fecha, guardar en
+dólares falla con un aviso. Migración: `ops/sql/finanzas-moneda-usd.sql`
+(aplicada el 11/12/2026).
+
 «Nuevo gasto» y «Nuevo ingreso» permiten guardar una recurrencia semanal,
 quincenal, mensual o anual, con fecha inicial y, opcionalmente, entre 2 y 60
 ocurrencias. Sin repeticiones la serie no termina: se añade una cuota en cada

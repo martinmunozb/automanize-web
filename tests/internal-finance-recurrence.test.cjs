@@ -23,6 +23,7 @@ function financeForm(type, recurring = true, rpcResults = {}) {
     formNombre: element({ value: 'Licencia' }),
     formTipo: element({ value: 'Software' }),
     formImporte: element({ value: '30' }),
+    formMoneda: element({ value: 'EUR' }),
     formFecha: element({ value: '2028-01-31' }),
     formNotas: element(),
     formRecurrente: element({ checked: recurring }),
@@ -197,4 +198,36 @@ test('a recurrence without repetitions runs until it is stopped', async () => {
   assert.equal(calls[0].args.p_repeticiones, null);
   assert.match(sql, /alter column repeticiones drop not null/);
   assert.doesNotMatch(sql, /nullif\(btrim\(p_tipo\), ''\) is null/);
+});
+
+test('dollar amounts are sent in USD for single and recurring entries; euros stay the default', async () => {
+  const single = financeForm('gasto', false);
+  await single.save();
+  assert.equal(single.calls[0].args.p_moneda, 'EUR');
+  const usd = financeForm('gasto', false);
+  usd.fields.formMoneda.value = 'USD';
+  usd.fields.formImporte.value = '23,40';
+  await usd.save();
+  assert.equal(usd.calls[0].args.p_moneda, 'USD');
+  assert.equal(usd.calls[0].args.p_importe, 23.4);
+  const serie = financeForm('gasto');
+  serie.fields.formMoneda.value = 'USD';
+  await serie.save();
+  assert.equal(serie.calls[0].name, 'finanzas_programar_recurrencia');
+  assert.equal(serie.calls[0].args.p_moneda, 'USD');
+});
+
+test('the USD migration converts on the server and protects its RPCs', () => {
+  const usdSql = readFileSync(join(__dirname, '../ops/sql/finanzas-moneda-usd.sql'), 'utf8');
+  for (const fn of ['finanzas_upsert_gasto', 'finanzas_upsert_ingreso', 'finanzas_programar_recurrencia',
+    'finanzas_update_recurrencia', 'finanzas_list_recurrencias', 'finanzas_list_gastos', 'finanzas_list_ingresos']) {
+    const body = usdSql.slice(usdSql.indexOf(`create function public.${fn}(`));
+    const def = body.slice(0, body.indexOf('$$;', body.indexOf('$$') + 2));
+    assert.match(def, /security definer/, fn);
+    assert.match(def, /set search_path = ''/, fn);
+    assert.match(def, /is_finanzas_admin\(\)/, fn);
+  }
+  assert.match(usdSql, /importe := round\(p_importe \/ tipo_cambio, 2\)/);
+  assert.match(usdSql, /where t\.fecha <= p_fecha order by t\.fecha desc limit 1/);
+  assert.match(usdSql, /grant execute on function %s to authenticated/);
 });
