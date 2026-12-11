@@ -16,6 +16,12 @@ euros y, debajo, los dólares. Las series en $ guardan el importe en dólares y
 cada cuota se convierte con el cambio de su fecha; «Aplicar también a las
 cuotas ya registradas» las recalcula con el cambio de la fecha de cada una.
 
+En un pago suelto en dólares (también al editar una cuota) aparece «Importe
+en € — opcional»: si se rellena (lo que cobró el banco), se guarda ese valor
+y el cambio que resulta; vacío, se calcula con el BCE. Cambiar los dólares, la
+fecha o la moneda lo vacía para que se recalcule. Migración:
+`ops/sql/finanzas-importe-eur-manual.sql` (aplicada el 11/12/2026).
+
 Los cambios viven en `finanazas_nize.tipos_cambio` (histórico desde el
 31/12/2024 cargado al publicar). El cron `finanzas-tipo-cambio` (cada hora, en
 el minuto 7) pide el último a `api.frankfurter.dev` mediante `pg_net` y guarda

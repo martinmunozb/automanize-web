@@ -594,8 +594,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="field">
           <label class="field-label">Importe</label>
           <div style="display:flex;gap:6px">
-            <input type="text" inputmode="decimal" id="formImporte" placeholder="0,00 o ej. 150+50*2" onblur="finEvalImporteField()" style="flex:1;min-width:0" />
-            <select id="formMoneda" aria-label="Moneda" style="width:auto" onchange="finToggleMonedaAyuda()">
+            <input type="text" inputmode="decimal" id="formImporte" placeholder="0,00 o ej. 150+50*2" onblur="finEvalImporteField()" oninput="finLimpiarEur()" style="flex:1;min-width:0" />
+            <select id="formMoneda" aria-label="Moneda" style="width:auto" onchange="finLimpiarEur(); finToggleMonedaAyuda()">
               <option value="EUR">€</option>
               <option value="USD">$</option>
             </select>
@@ -603,9 +603,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <p id="formMonedaAyuda" hidden style="font-size:12px;margin-top:6px">Se pasa a euros con el cambio del BCE de la fecha (en recurrentes, el de cada cuota).</p>
         </div>
       </div>
+      <div class="field" id="formEurWrap" hidden>
+        <label class="field-label">Importe en € — opcional</label>
+        <input type="text" inputmode="decimal" id="formImporteEur" placeholder="Automático con el cambio del BCE" />
+        <p style="font-size:12px;margin-top:6px">Pon lo que te cobró el banco si no coincide. Vacío = se calcula solo.</p>
+      </div>
       <div class="field">
         <label class="field-label">Fecha</label>
-        <input type="date" id="formFecha" />
+        <input type="date" id="formFecha" oninput="finLimpiarEur()" />
       </div>
       <div class="field" id="recurrenteWrap" style="display:none">
         <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;cursor:pointer;margin-bottom:0">
@@ -1349,6 +1354,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     // En dólares se edita el importe original; el servidor lo pasa a euros.
     document.getElementById('formMoneda').value = record?.moneda || 'EUR';
     document.getElementById('formImporte').value = record ? (record.moneda === 'USD' ? record.importe_original : record.importe) : '';
+    document.getElementById('formImporteEur').value = record?.moneda === 'USD' ? record.importe : '';
     finToggleMonedaAyuda();
     document.getElementById('formFecha').value = record ? record.fecha : finToday();
     document.getElementById('formNotas').value = record ? (record.notas || '') : '';
@@ -1373,14 +1379,24 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     document.getElementById('formModal').classList.add('show');
   }
 
+  // El importe en € fijado a mano solo vale para pagos sueltos en dólares.
   function finToggleMonedaAyuda() {
-    document.getElementById('formMonedaAyuda').hidden = document.getElementById('formMoneda').value !== 'USD';
+    const usd = document.getElementById('formMoneda').value === 'USD';
+    const recurrente = document.getElementById('formRecurrente').checked;
+    document.getElementById('formMonedaAyuda').hidden = !usd;
+    document.getElementById('formEurWrap').hidden = !usd || recurrente;
+  }
+
+  // Si cambian los dólares, la fecha o la moneda, los euros se vuelven a calcular.
+  function finLimpiarEur() {
+    document.getElementById('formImporteEur').value = '';
   }
 
   function finToggleRecurrenteOpts() {
     const checked = document.getElementById('formRecurrente').checked;
     document.getElementById('recurrenteOpts').style.display = checked ? 'grid' : 'none';
     document.getElementById('formRecurrenciaAyuda').hidden = !checked;
+    finToggleMonedaAyuda();
   }
 
   function finDuplicateRecord(tipo, record) {
@@ -1422,6 +1438,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     const fecha = document.getElementById('formFecha').value;
     const notas = document.getElementById('formNotas').value.trim();
 
+    const eurTexto = document.getElementById('formMoneda').value === 'USD'
+      ? String(document.getElementById('formImporteEur').value ?? '').trim() : '';
+    const importeEur = eurTexto ? finEvalMathExpression(eurTexto) : null;
+    if (eurTexto && (isNaN(importeEur) || importeEur < 0)) {
+      showErr('formAlertErr', 'El importe en € no es válido.');
+      return;
+    }
     if (!nombre || isNaN(importe) || importe < 0 || !fecha) {
       showErr('formAlertErr', 'Completa nombre, fecha e importe (admite 12,50 · 12.50 u operaciones como 150+50*2).');
       return;
@@ -1493,7 +1516,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           const ocurrencia = i === 0 ? datos : {
             ...datos, p_fecha: finAddFrequency(fecha, frecuencia, i), p_factura_url: null, p_factura_nombre: null,
           };
-          const { error } = await db.rpc(fnName, { ...ocurrencia, p_id: i === 0 ? finEditingId : null });
+          const { error } = await db.rpc(fnName, { ...ocurrencia, p_id: i === 0 ? finEditingId : null, p_importe_eur: importeEur });
           if (error) throw error;
         }
       }

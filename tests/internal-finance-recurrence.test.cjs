@@ -231,3 +231,21 @@ test('the USD migration converts on the server and protects its RPCs', () => {
   assert.match(usdSql, /where t\.fecha <= p_fecha order by t\.fecha desc limit 1/);
   assert.match(usdSql, /grant execute on function %s to authenticated/);
 });
+
+test('a dollar payment can carry the euro amount charged by the bank', async () => {
+  const usd = financeForm('gasto', false);
+  usd.fields.formMoneda.value = 'USD';
+  usd.fields.formImporte.value = '25';
+  usd.fields.formImporteEur = { value: '21,90' };
+  await usd.save();
+  assert.deepEqual(usd.errors, []);
+  assert.equal(usd.calls[0].args.p_importe, 25);
+  assert.equal(usd.calls[0].args.p_importe_eur, 21.9);
+  const eur = financeForm('gasto', false);
+  eur.fields.formImporteEur = { value: '99' };
+  await eur.save();
+  assert.equal(eur.calls[0].args.p_importe_eur, null);
+  const manualSql = readFileSync(join(__dirname, '../ops/sql/finanzas-importe-eur-manual.sql'), 'utf8');
+  assert.match(manualSql, /grant execute on function %s to authenticated/);
+  assert.match(manualSql, /importe := round\(p_importe_eur, 2\)/);
+});
