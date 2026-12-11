@@ -1,8 +1,14 @@
 # Gastos e ingresos recurrentes del panel interno
 
+Solo son obligatorios nombre, importe y fecha; el tipo y las notas son
+opcionales (sin tipo se guarda vacío). El importe admite coma o punto como
+decimal (`12,50` o `12.50`), separador de miles (`1.234,56`), el símbolo € y
+operaciones (`150+50*2`).
+
 «Nuevo gasto» y «Nuevo ingreso» permiten guardar una recurrencia semanal,
-quincenal, mensual o anual, con fecha inicial y entre 2 y 60 ocurrencias.
-Las dos se programan como una serie: si la fecha inicial ya llegó, la cuota
+quincenal, mensual o anual, con fecha inicial y, opcionalmente, entre 2 y 60
+ocurrencias. Sin repeticiones la serie no termina: se añade una cuota en cada
+vencimiento hasta que se detenga. Las dos se programan como una serie: si la fecha inicial ya llegó, la cuota
 se registra al guardar; si es futura, queda programada. Las cuotas futuras no
 cuentan en los totales hasta su fecha. La primera fecha cuenta como una
 ocurrencia y es la que recibe el PDF adjunto. Los meses cortos usan el último
@@ -18,8 +24,8 @@ cuotas vencidas y quita las futuras, que el cron registra a su fecha.
 Lista las series con cuotas registradas/total, próxima fecha y estado
 (activa, detenida, terminada).
 
-- **Editar**: nombre, tipo, importe, notas y repeticiones (nunca menos que las
-  cuotas ya registradas). La fecha inicial y la frecuencia solo se cambian
+- **Editar**: nombre, tipo, importe, notas y repeticiones (vacío = sin fin;
+  nunca menos que las cuotas ya registradas). La fecha inicial y la frecuencia solo se cambian
   mientras no haya cuotas registradas. La casilla «Aplicar también a las
   cuotas ya registradas» corrige nombre, tipo, importe y notas de esas cuotas.
 - **Detener**: no se registran más cuotas y las registradas se conservan. El
@@ -52,7 +58,8 @@ anterior. El navegador no accede a las tablas ni a la función del cron.
 ## Publicar
 
 1. Aplicar `ops/sql/finanzas-gastos-recurrentes.sql` (ya aplicada el 24/11) y
-   después `ops/sql/finanzas-recurrencias-ingresos.sql` en el SQL Editor.
+   después `ops/sql/finanzas-recurrencias-ingresos.sql` (aplicada el 11/12/2026;
+   hasta entonces el HTML publicado fallaba al crear recurrencias).
 2. Comprobar con SELECT que las series existen y que no quedan ingresos
    futuros de lotes convertidos.
 3. Publicar `panel-interno.html`. El HTML nuevo necesita la migración: sin

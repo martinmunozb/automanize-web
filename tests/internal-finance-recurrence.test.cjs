@@ -164,3 +164,37 @@ test('the migration protects every new RPC and keeps the old one working', () =>
   assert.match(sql, /create or replace function public\.finanzas_programar_gasto/);
   assert.match(sql, /revoke all on function %s from public, anon, authenticated, service_role/);
 });
+
+test('amounts accept comma or dot as decimal separator, with thousands and operations', () => {
+  const { context } = financeForm('gasto', false);
+  const evalAmount = (value) => vm.runInContext(`finEvalMathExpression(${JSON.stringify(value)})`, context);
+  assert.equal(evalAmount('12,5'), 12.5);
+  assert.equal(evalAmount('12.5'), 12.5);
+  assert.equal(evalAmount('1.234,56'), 1234.56);
+  assert.equal(evalAmount('1,234.56'), 1234.56);
+  assert.equal(evalAmount('1.234.567'), 1234567);
+  assert.equal(evalAmount('19,99 €'), 19.99);
+  assert.equal(evalAmount('150,5+20*2'), 190.5);
+  assert.ok(Number.isNaN(evalAmount('abc')));
+});
+
+test('only name, amount and date are required: an empty type is saved', async () => {
+  const { fields, calls, errors, save } = financeForm('gasto', false);
+  fields.formTipo.value = '';
+  fields.formImporte.value = '23,40';
+  await save();
+  assert.deepEqual(errors, []);
+  assert.equal(calls[0].args.p_tipo, '');
+  assert.equal(calls[0].args.p_importe, 23.4);
+});
+
+test('a recurrence without repetitions runs until it is stopped', async () => {
+  const { fields, calls, errors, save } = financeForm('ingreso');
+  fields.formRepeticiones.value = '';
+  await save();
+  assert.deepEqual(errors, []);
+  assert.equal(calls[0].name, 'finanzas_programar_recurrencia');
+  assert.equal(calls[0].args.p_repeticiones, null);
+  assert.match(sql, /alter column repeticiones drop not null/);
+  assert.doesNotMatch(sql, /nullif\(btrim\(p_tipo\), ''\) is null/);
+});

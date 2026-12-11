@@ -616,11 +616,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             </select>
           </div>
           <div class="field" style="margin-bottom:0">
-            <label class="field-label">Repeticiones</label>
-            <input type="number" id="formRepeticiones" min="2" max="60" value="12" />
+            <label class="field-label">Repeticiones — opcional</label>
+            <input type="number" id="formRepeticiones" min="2" max="60" placeholder="Sin fin" />
           </div>
         </div>
-        <p id="formRecurrenciaAyuda" hidden style="font-size:12px;margin-top:8px">Cada cuota se registrará automáticamente al llegar su fecha (las futuras no cuentan todavía en los totales). La primera fecha cuenta como una repetición.</p>
+        <p id="formRecurrenciaAyuda" hidden style="font-size:12px;margin-top:8px">Se añade una cuota cada vez que llega su fecha (las futuras no cuentan todavía en los totales). Sin repeticiones, sigue hasta que la detengas en «Recurrentes». La primera fecha cuenta como una repetición.</p>
       </div>
       <div class="field">
         <label class="field-label">Factura (PDF) — opcional</label>
@@ -655,7 +655,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       </div>
       <div class="row-2">
         <div class="field">
-          <label class="field-label">Tipo</label>
+          <label class="field-label">Tipo — opcional</label>
           <input type="text" id="serieTipo" list="tipoSuggestions" />
         </div>
         <div class="field">
@@ -680,8 +680,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       </div>
       <p id="serieBloqueoAviso" hidden style="font-size:12px;color:#888;margin:-6px 0 14px">Ya hay cuotas registradas: la fecha inicial y la frecuencia no se pueden cambiar. Si te equivocaste, deshaz la serie y créala de nuevo.</p>
       <div class="field">
-        <label class="field-label">Repeticiones en total</label>
-        <input type="number" id="serieRepeticiones" min="2" max="60" />
+        <label class="field-label">Repeticiones en total — opcional</label>
+        <input type="number" id="serieRepeticiones" min="2" max="60" placeholder="Sin fin" />
       </div>
       <div class="field">
         <label class="field-label">Notas — opcional</label>
@@ -1233,7 +1233,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   function finRenderGastos() {
     const q = document.getElementById('searchGastos').value.trim().toLowerCase();
     let list = finPeriodFilter(gastos);
-    if (q) list = list.filter(r => r.nombre.toLowerCase().includes(q) || r.tipo.toLowerCase().includes(q));
+    if (q) list = list.filter(r => r.nombre.toLowerCase().includes(q) || (r.tipo || '').toLowerCase().includes(q));
     const wrap = document.getElementById('gastosWrap');
     if (!list.length) { wrap.innerHTML = emptyState('💸', 'No hay gastos registrados todavía.'); return; }
     wrap.innerHTML = finRenderTable(list, 'gasto');
@@ -1242,7 +1242,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   function finRenderIngresos() {
     const q = document.getElementById('searchIngresos').value.trim().toLowerCase();
     let list = finPeriodFilter(ingresos);
-    if (q) list = list.filter(r => r.nombre.toLowerCase().includes(q) || r.tipo.toLowerCase().includes(q));
+    if (q) list = list.filter(r => r.nombre.toLowerCase().includes(q) || (r.tipo || '').toLowerCase().includes(q));
     const wrap = document.getElementById('ingresosWrap');
     if (!list.length) { wrap.innerHTML = emptyState('💰', 'No hay ingresos registrados todavía.'); return; }
     wrap.innerHTML = finRenderTable(list, 'ingreso');
@@ -1259,7 +1259,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         ${list.map(r => `
           <tr>
             <td data-label="Nombre"><strong>${escHtml(r.nombre)}</strong>${r.recurrencia_id ? '<span class="rec-tag" title="Cuota de una serie recurrente">↻ Recurrente</span>' : ''}${r.notas ? `<div style="font-size:11.5px;color:#999;margin-top:2px">${escHtml(r.notas)}</div>` : ''}</td>
-            <td data-label="Tipo"><span class="type-tag">${escHtml(r.tipo)}</span></td>
+            <td data-label="Tipo">${r.tipo ? `<span class="type-tag">${escHtml(r.tipo)}</span>` : '—'}</td>
             <td data-label="Fecha">${fmtDate(r.fecha)}</td>
             <td data-label="Importe" class="${amountClass}">${sign}${fmtMoney(r.importe)}</td>
             <td data-label="Factura">${r.factura_url
@@ -1297,7 +1297,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div>
           <div class="activity-text">
             <b>${escHtml(quien)}</b> ${accion} <span class="${signClass}">${fmtMoney(r.importe)}</span>
-            — ${escHtml(r.nombre)} <span class="type-tag">${escHtml(r.tipo)}</span>
+            — ${escHtml(r.nombre)}${r.tipo ? ` <span class="type-tag">${escHtml(r.tipo)}</span>` : ''}
           </div>
           <div class="activity-time">${fmtDateTime(r.created_at)}</div>
         </div>
@@ -1328,7 +1328,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
     document.getElementById('formModalTitle').textContent = (finEditingId ? 'Editar ' : 'Nuevo ') + (tipo === 'gasto' ? 'gasto' : 'ingreso');
     document.getElementById('formNombreLabel').textContent = 'Nombre del ' + tipo;
-    document.getElementById('formTipoLabel').textContent = 'Tipo de ' + tipo;
+    document.getElementById('formTipoLabel').textContent = 'Tipo de ' + tipo + ' — opcional';
     document.getElementById('formNombre').value = record ? record.nombre : '';
     document.getElementById('nombreSuggestions').innerHTML = finUltimosNombres(tipo).map(n => `<option value="${escHtml(n)}">`).join('');
     document.getElementById('formTipo').value = record ? record.tipo : '';
@@ -1348,7 +1348,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     document.getElementById('formRecurrenteLabel').textContent = tipo === 'gasto' ? 'Gasto recurrente' : 'Ingreso recurrente';
     document.getElementById('formRecurrente').checked = false;
     document.getElementById('formFrecuencia').value = 'mensual';
-    document.getElementById('formRepeticiones').value = 12;
+    document.getElementById('formRepeticiones').value = '';
     finToggleRecurrenteOpts();
     document.getElementById('formSerieAviso').hidden = !(record && record.recurrencia_id && finEditingId);
 
@@ -1401,16 +1401,18 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     const fecha = document.getElementById('formFecha').value;
     const notas = document.getElementById('formNotas').value.trim();
 
-    if (!nombre || !tipo || isNaN(importe) || importe < 0 || !fecha) {
-      showErr('formAlertErr', 'Completa nombre, tipo, fecha e importe (admite operaciones como 150+50*2).');
+    if (!nombre || isNaN(importe) || importe < 0 || !fecha) {
+      showErr('formAlertErr', 'Completa nombre, fecha e importe (admite 12,50 · 12.50 u operaciones como 150+50*2).');
       return;
     }
 
     const esRecurrente = !finEditingId && document.getElementById('formRecurrente').checked;
     const frecuencia = document.getElementById('formFrecuencia').value;
-    const repeticiones = esRecurrente
-      ? Math.max(2, Math.min(60, parseInt(document.getElementById('formRepeticiones').value, 10) || 2))
-      : 1;
+    // Vacío = sin fin: se registra una cuota en cada vencimiento hasta que se detenga.
+    const repTexto = String(document.getElementById('formRepeticiones').value ?? '').trim();
+    const repeticiones = esRecurrente && repTexto
+      ? Math.max(2, Math.min(60, parseInt(repTexto, 10) || 2))
+      : (esRecurrente ? null : 1);
     // Gastos e ingresos recurrentes se programan como una serie: cada cuota se
     // registra al llegar su fecha y el mismo id evita duplicarla al reintentar.
     const programarGasto = esRecurrente;
@@ -1507,20 +1509,20 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           const esGasto = r.clase === 'gasto';
           const estado = r.proxima_fecha
             ? '<span class="type-tag badge-activo">Activa</span>'
-            : (r.detenida_at && r.registradas < r.repeticiones
+            : (r.detenida_at && (r.repeticiones == null || r.registradas < r.repeticiones)
               ? '<span class="type-tag badge-pausado">Detenida</span>'
               : '<span class="type-tag">Terminada</span>');
           const pausaBtn = r.proxima_fecha
             ? `<button class="icon-btn" title="Detener (conserva las cuotas registradas)" aria-label="Detener" onclick="finDetenerSerie('${r.id}')">⏸️</button>`
-            : (r.detenida_at && r.registradas < r.repeticiones
+            : (r.detenida_at && (r.repeticiones == null || r.registradas < r.repeticiones)
               ? `<button class="icon-btn" title="Reanudar" aria-label="Reanudar" onclick="finReanudarSerie('${r.id}')">▶️</button>`
               : '');
           return `<tr>
             <td data-label="Nombre"><strong>${escHtml(r.nombre)}</strong>
-              <div class="rec-sub">${esGasto ? 'Gasto' : 'Ingreso'} · ${escHtml(r.tipo)} · ${escHtml(r.creado_por_nombre || r.creado_por_email || '—')}</div></td>
+              <div class="rec-sub">${esGasto ? 'Gasto' : 'Ingreso'}${r.tipo ? ' · ' + escHtml(r.tipo) : ''} · ${escHtml(r.creado_por_nombre || r.creado_por_email || '—')}</div></td>
             <td data-label="Frecuencia">${FIN_FRECUENCIAS[r.frecuencia] || escHtml(r.frecuencia)}</td>
             <td data-label="Importe" class="${esGasto ? 'amount-gasto' : 'amount-ingreso'}">${esGasto ? '-' : '+'}${fmtMoney(r.importe)}</td>
-            <td data-label="Cuotas">${r.registradas} de ${r.repeticiones}</td>
+            <td data-label="Cuotas">${r.repeticiones == null ? r.registradas + ' (sin fin)' : r.registradas + ' de ' + r.repeticiones}</td>
             <td data-label="Próxima">${r.proxima_fecha ? fmtDate(r.proxima_fecha) : '—'}</td>
             <td data-label="Estado">${estado}</td>
             <td data-label="">
@@ -1543,7 +1545,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     const bloqueada = r.registradas > 0;
     document.getElementById('serieModalTitle').textContent = 'Editar ' + (r.clase === 'gasto' ? 'gasto' : 'ingreso') + ' recurrente';
     document.getElementById('serieNombre').value = r.nombre;
-    document.getElementById('serieTipo').value = r.tipo;
+    document.getElementById('serieTipo').value = r.tipo || '';
     document.getElementById('serieImporte').value = r.importe;
     document.getElementById('serieFecha').value = r.fecha_inicio;
     document.getElementById('serieFrecuencia').value = r.frecuencia;
@@ -1551,7 +1553,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     document.getElementById('serieFrecuencia').disabled = bloqueada;
     document.getElementById('serieBloqueoAviso').hidden = !bloqueada;
     const reps = document.getElementById('serieRepeticiones');
-    reps.value = r.repeticiones;
+    reps.value = r.repeticiones ?? '';
     reps.min = Math.max(2, r.registradas);
     document.getElementById('serieNotas').value = r.notas || '';
     document.getElementById('serieAplicar').checked = false;
@@ -1575,12 +1577,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     const nombre = document.getElementById('serieNombre').value.trim();
     const tipo = document.getElementById('serieTipo').value.trim();
     const importe = finEvalMathExpression(document.getElementById('serieImporte').value);
-    const repeticiones = parseInt(document.getElementById('serieRepeticiones').value, 10);
-    if (!nombre || !tipo || isNaN(importe) || importe < 0) {
-      showErr('serieAlertErr', 'Completa nombre, tipo e importe.');
+    const repTexto = String(document.getElementById('serieRepeticiones').value ?? '').trim();
+    const repeticiones = repTexto ? parseInt(repTexto, 10) : null;
+    if (!nombre || isNaN(importe) || importe < 0) {
+      showErr('serieAlertErr', 'Completa nombre e importe.');
       return;
     }
-    if (!(repeticiones >= Math.max(2, r.registradas) && repeticiones <= 60)) {
+    if (repeticiones !== null && !(repeticiones >= Math.max(2, r.registradas) && repeticiones <= 60)) {
       showErr('serieAlertErr', `Las repeticiones deben estar entre ${Math.max(2, r.registradas)} y 60.`);
       return;
     }
@@ -1666,8 +1669,20 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     window.open(data.signedUrl, '_blank');
   }
 
+  // Admite coma o punto como decimal (12,5 · 12.5) y miles (1.234,56 · 1,234.56):
+  // con los dos signos, el último es el decimal; un signo repetido es de miles.
+  function finNormalizarNumero(n) {
+    const ultimo = Math.max(n.lastIndexOf(','), n.lastIndexOf('.'));
+    if (ultimo < 0) return n;
+    const sep = n[ultimo];
+    if (n.includes(',') && n.includes('.')) {
+      return n.slice(0, ultimo).replace(/[.,]/g, '') + '.' + n.slice(ultimo + 1);
+    }
+    return n.split(sep).length > 2 ? n.split(sep).join('') : n.replace(sep, '.');
+  }
+
   function finEvalMathExpression(expr) {
-    const clean = String(expr || '').trim();
+    const clean = String(expr || '').replace(/€/g, '').trim().replace(/[0-9.,]+/g, finNormalizarNumero);
     if (!clean) return NaN;
     if (!/^[0-9+\-*/().\s]+$/.test(clean)) return NaN;
     try {

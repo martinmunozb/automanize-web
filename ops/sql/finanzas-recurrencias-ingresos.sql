@@ -7,6 +7,10 @@ alter table finanazas_nize.gastos_recurrencias
   add column created_at timestamptz not null default now(),
   add column detenida_at timestamptz;
 
+-- Sin repeticiones (null) la serie no termina: sigue hasta que se detenga
+-- (indice >= null no es cierto, así que nunca se da por terminada).
+alter table finanazas_nize.gastos_recurrencias alter column repeticiones drop not null;
+
 alter table finanazas_nize.gastos
   add column recurrencia_id uuid references finanazas_nize.gastos_recurrencias(id) on delete set null;
 alter table finanazas_nize.ingresos
@@ -105,8 +109,9 @@ begin
   if p_clase not in ('gasto', 'ingreso') then
     raise exception 'Tipo de recurrencia no válido.' using errcode = '22023';
   end if;
-  if nullif(btrim(p_nombre), '') is null or nullif(btrim(p_tipo), '') is null then
-    raise exception 'Completa el nombre y el tipo.' using errcode = '22023';
+  -- El tipo es opcional: se guarda vacío.
+  if nullif(btrim(p_nombre), '') is null then
+    raise exception 'Completa el nombre.' using errcode = '22023';
   end if;
 
   select a.nombre into v_nombre from finanazas_nize.admins a where a.user_id = v_usuario;
@@ -116,7 +121,7 @@ begin
     id, clase, nombre, tipo, importe, fecha_inicio, frecuencia, repeticiones, notas,
     factura_url, factura_nombre, creado_por, creado_por_email, creado_por_nombre, proxima_fecha
   ) values (
-    p_id, p_clase, btrim(p_nombre), btrim(p_tipo), p_importe, p_fecha, p_frecuencia, p_repeticiones, p_notas,
+    p_id, p_clase, btrim(p_nombre), coalesce(btrim(p_tipo), ''), p_importe, p_fecha, p_frecuencia, p_repeticiones, p_notas,
     p_factura_url, p_factura_nombre, v_usuario, auth.email(), v_nombre, p_fecha
   ) on conflict (id) do nothing;
 
@@ -191,11 +196,10 @@ begin
   if auth.uid() is null or not public.is_finanzas_admin() then
     raise exception 'No autorizado' using errcode = '42501';
   end if;
-  if nullif(btrim(p_nombre), '') is null or nullif(btrim(p_tipo), '') is null
-     or p_importe is null or p_importe < 0 then
-    raise exception 'Completa nombre, tipo e importe.' using errcode = '22023';
+  if nullif(btrim(p_nombre), '') is null or p_importe is null or p_importe < 0 then
+    raise exception 'Completa nombre e importe.' using errcode = '22023';
   end if;
-  if p_repeticiones is null or p_repeticiones < 2 or p_repeticiones > 60 then
+  if p_repeticiones < 2 or p_repeticiones > 60 then
     raise exception 'Las repeticiones deben estar entre 2 y 60.' using errcode = '22023';
   end if;
 
@@ -220,7 +224,7 @@ begin
   end if;
 
   update finanazas_nize.gastos_recurrencias set
-    nombre = btrim(p_nombre), tipo = btrim(p_tipo), importe = p_importe, notas = nullif(btrim(p_notas), ''),
+    nombre = btrim(p_nombre), tipo = coalesce(btrim(p_tipo), ''), importe = p_importe, notas = nullif(btrim(p_notas), ''),
     repeticiones = p_repeticiones, fecha_inicio = v_inicio, frecuencia = v_frecuencia,
     proxima_fecha = case
       when detenida_at is not null or siguiente_indice >= p_repeticiones then null
@@ -229,9 +233,9 @@ begin
   where id = p_id;
 
   if p_aplicar_registradas then
-    update finanazas_nize.gastos set nombre = btrim(p_nombre), tipo = btrim(p_tipo), importe = p_importe,
+    update finanazas_nize.gastos set nombre = btrim(p_nombre), tipo = coalesce(btrim(p_tipo), ''), importe = p_importe,
       notas = nullif(btrim(p_notas), '') where recurrencia_id = p_id;
-    update finanazas_nize.ingresos set nombre = btrim(p_nombre), tipo = btrim(p_tipo), importe = p_importe,
+    update finanazas_nize.ingresos set nombre = btrim(p_nombre), tipo = coalesce(btrim(p_tipo), ''), importe = p_importe,
       notas = nullif(btrim(p_notas), '') where recurrencia_id = p_id;
   end if;
 
