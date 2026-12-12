@@ -1,5 +1,27 @@
 # CRM releases
 
+## Contratos Word → PDF — 12 diciembre 2026
+
+Release `crm-contratos-word-garante-20261212`, fuente app `4e06a95`, sobre
+`crm-gmail-auto-20261209` (`84ed8fb`). La versión intermedia
+`crm-contratos-word-20261212` (`2dffee2`) estuvo activa unos minutos.
+
+Las plantillas guardan el Word original. Al crear el contrato, el CRM rellena
+una copia por rol y elige las alternativas del Word: garante del Anexo VI y
+animal de compañía. Después la convierte a PDF con `/api/contracts/docx/pdf`.
+Si la plantilla no trae marcadores de firma, se añade una hoja de firmas.
+También se corrige el fallo al guardar los datos de empresa (TDZ). Requiere la
+imagen backend `contrato-docx-pdf-20261212` y el contenedor
+`automanize-docx-converter`. `DOCX_PDF_TENANT_IDS` incluye automanize-test y
+GoRoom.
+
+Cambian `index.html`, `renderer-web.html`, `seendy.html` y unos 40 recursos con
+hash; los recursos anteriores se conservan. Los 118 archivos del manifiesto
+coinciden en el origen. Copias de las entradas anteriores:
+`/var/backups/automanize/contratos-word-20261212/` y
+`/var/backups/automanize/contratos-word-garante-20261212/`.
+Fuente: automanize-app #155.
+
 ## Gmail: gastos importados automáticamente — 9 diciembre 2026
 
 `crm-gmail-auto-20261209`, fuente app `84ed8fb` (`c600bae`, release
