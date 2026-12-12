@@ -1,0 +1,1 @@
+import{n as e,t}from"./PropietariosPanel-DaInEGmC.js";export{t as InquilinosPanel,e as diasAlquiladosEnAnio};
