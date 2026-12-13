@@ -1,5 +1,16 @@
 # CRM releases
 
+## CRM Polaris, Seendy multinúmero y sin botón Actualizar — 13 diciembre 2026
+
+Release `crm-polaris-20261213`, fuente app `3b326f1` (automanize-app `main`, PR #162:
+`crm-logo-tamano-20261213` + rediseño Polaris + Seendy multinúmero). Incluye todo lo de
+las releases de contratos Word y logo. Quita el botón «Actualizar»: los datos llegan por
+realtime, con recarga de respaldo si se cae el canal, y la app consulta
+`assets/version.json` para recargarse sola tras una publicación nueva (al ocultar la
+pestaña o cambiar de apartado, nunca con un diálogo abierto). Base de datos: columna
+`contratos_configuracion.company_logo_data_url` aplicada antes de publicar; sin cambios de
+backend. Los recursos con hash anteriores se conservan.
+
 ## Tamaño del logo en el propio editor — 13 diciembre 2026
 
 Release `crm-logo-tamano-20261213`, fuente app `6dbd7d6` (rama
