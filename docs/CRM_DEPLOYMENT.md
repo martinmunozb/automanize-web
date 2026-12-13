@@ -1,5 +1,12 @@
 # CRM releases
 
+## Tarjetas de métricas iguales en Polaris — 13 diciembre 2026
+
+Release `crm-tarjetas-20261213`, fuente app `f8b30bd` (automanize-app `main`). Todas las
+tarjetas de resumen del CRM Polaris miden 128 px con el mismo relleno, radio y tipografía;
+Inquilinos y Propietarios pasan de franja unida a tarjetas. Solo CSS y una clase en
+Reporte mensual. Sin cambios de base de datos ni backend. Recursos anteriores conservados.
+
 ## CRM Polaris, Seendy multinúmero y sin botón Actualizar — 13 diciembre 2026
 
 Release `crm-polaris-20261213`, fuente app `3b326f1` (automanize-app `main`, PR #162:
