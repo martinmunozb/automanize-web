@@ -1,5 +1,15 @@
 # CRM releases
 
+## Editar el Word original de las plantillas — 13 diciembre 2026
+
+Release `crm-editor-word-20261213`, fuente app `bbe3f5a` (rama
+`release-crm-editor-word-20261213` = `crm-logo-empresa-20261213` + automanize-app
+#157). Las plantillas con Word original se editan en el CRM: texto de párrafos y
+tablas, Enter para párrafo nuevo, quitar párrafos e insertar logo/firmas. Solo se
+cambia el texto del Word; estructura, estilos y numeración se conservan. Sin cambios
+de base de datos ni backend. Copia de entradas previas en
+`/var/backups/automanize/editor-word-20261213/`.
+
 ## Logo de la empresa en contratos — 13 diciembre 2026
 
 Release `crm-logo-empresa-20261213`, fuente app `917f515` (rama
