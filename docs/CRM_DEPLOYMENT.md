@@ -1,5 +1,14 @@
 # CRM releases
 
+## Detalle de cobro ordenado — 13 diciembre 2026
+
+Release `crm-cobros-detalle-20261213`, fuente app `dad0260` (automanize-app `main`). En
+Cobros, el detalle desplegado de un cobro queda dentro del ancho visible de la tabla,
+cada tarjeta (Contexto, Fechas e importes, Notas y enlaces) mide lo que su contenido,
+los textos largos saltan de línea y el bloque de justificantes ocupa su ancho. Cabecera
+de la tabla sin fondo gris y botón Marcar/Quitar con contorno. Solo interfaz. Sin
+cambios de base de datos ni backend. Recursos anteriores conservados.
+
 ## Barra lateral con apartados juntos — 13 diciembre 2026
 
 Release `crm-barra-junta-20261213`, fuente app `6df831e` (automanize-app `main`). Igual que
