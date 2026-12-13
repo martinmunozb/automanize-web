@@ -1,5 +1,19 @@
 # CRM releases
 
+## Logo de la empresa en contratos — 13 diciembre 2026
+
+Release `crm-logo-empresa-20261213`, fuente app `917f515` (rama
+`release-crm-logo-empresa-20261213` = `crm-contratos-word-garante-20261212`
+(`4e06a95`) + automanize-app #156). En Contratos → Plantillas → Datos de empresa
+se sube el logo (mismo de Facturación, `tenants.factura_config.logoBase64`) y su
+ancho (`logoContratoAncho`, 40–400 px, alto proporcional). Solo sale donde la
+plantilla tenga `{{logo_empresa}}`, superpuesto: no mueve texto ni páginas, en PDF
+y en Word original. Sin cambios de base de datos, backend ni permisos.
+
+Cambian `index.html`, `renderer-web.html`, `release.json` y 40 recursos con hash;
+los anteriores se conservan. Copia de las entradas anteriores en
+`/var/backups/automanize/logo-empresa-20261213/`.
+
 ## Contratos Word → PDF — 12 diciembre 2026
 
 Release `crm-contratos-word-garante-20261212`, fuente app `4e06a95`, sobre
