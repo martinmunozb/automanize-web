@@ -1,5 +1,15 @@
 # CRM releases
 
+## Tamaño del logo en el propio editor — 13 diciembre 2026
+
+Release `crm-logo-tamano-20261213`, fuente app `6dbd7d6` (rama
+`release-crm-logo-tamano-20261213` = `crm-logo-arrastrable-20261213` + automanize-app
+#160). El logo de la empresa se redimensiona en el editor de la plantilla con la esquina
+azul (alto proporcional) y cada logo guarda su ancho en `{{logo_empresa:x,y,ancho}}`; se
+quita el control de tamaño de Datos de empresa. automanize-app #155–#160 ya están en
+`main`. Sin cambios de base de datos ni backend. Copia de entradas previas en
+`/var/backups/automanize/logo-tamano-20261213/`.
+
 ## Logo de la empresa arrastrable en el editor — 13 diciembre 2026
 
 Release `crm-logo-arrastrable-20261213`, fuente app `da0cb67` (rama
