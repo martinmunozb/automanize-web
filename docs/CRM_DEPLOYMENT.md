@@ -1,5 +1,15 @@
 # CRM releases
 
+## Polaris más fluido, Gastos y Resumen propio — 13 diciembre 2026
+
+Release `crm-fluidez-20261213`, fuente app `e64478d` (automanize-app `main`). Realtime
+fila a fila: los cambios se aplican sobre la fila en memoria sin volver a descargar la
+tabla (más de 40 cambios seguidos o filas sin id siguen recargando la tabla), y la
+recarga por caída del canal queda limitada a una por minuto. Selector de periodo de
+Gastos y Resumen propio con tarjetas neutras de Polaris; los botones de alta
+(contrato, interesado, lead, inmueble, inquilino) pasan a la cabecera arriba a la
+derecha. Sin cambios de base de datos ni backend. Recursos anteriores conservados.
+
 ## Tarjetas de métricas iguales en Polaris — 13 diciembre 2026
 
 Release `crm-tarjetas-20261213`, fuente app `f8b30bd` (automanize-app `main`). Todas las
