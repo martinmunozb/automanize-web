@@ -46,6 +46,10 @@ Se verificaron el formulario real de GoRoom sin enviarlo, el menú CRM y los fil
 
 ---
 
+## Formulario propio del enlace de un piso (desde el 3 de diciembre de 2026)
+
+Con `?i=<id_inmueble>` de un inmueble disponible, `init` llama a `get_formulario_variante(p_tenant_id, p_inmueble_id)` antes de leer las preguntas. Devuelve la variante más concreta que exista (habitación → su piso → propietario → todos los pisos) o `null`, y las preguntas se leen de `tenant_preguntas` con `variante_id=eq.<id>`, o `variante_id=is.null` (formulario general). El enlace general, el de token y un `?i=` inválido o no disponible usan siempre el general. Se editan en Nize (Interesados → Preguntas del formulario → Formulario de piso); detalle en `automanize-app/inmuebles/docs/CLIENTES.md`.
+
 ## Preguntas personalizables por el tenant (desde el 29 de octubre de 2026)
 
 Cada tenant edita su formulario desde Nize → **Interesados → Preguntas del formulario** (`FormularioPreguntasModal.jsx` en `automanize-app`). Puede:
