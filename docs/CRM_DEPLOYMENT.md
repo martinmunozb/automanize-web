@@ -1,5 +1,15 @@
 # CRM releases
 
+## Barra lateral pizarra, Incidencias y Renovaciones — 13 diciembre 2026
+
+Release `crm-barra-20261213`, fuente app `8b8a546` (automanize-app `main`). Barra lateral
+Polaris en gris pizarra con acento amarillo en el apartado activo y una curva animada
+abajo (quieta con «reducir movimiento»). Incidencias con el listado de Interesados
+(verde si está finalizada, rojo si sigue abierta). Tablas de Renovaciones con filas en
+tarjeta y pestañas. Inicio: «¡Bienvenido a Nize!» más grande y animado (gsap SplitText)
+y sin iconos sobre las tres imágenes. Sin cambios de base de datos ni backend.
+Recursos anteriores conservados.
+
 ## Polaris más fluido, Gastos y Resumen propio — 13 diciembre 2026
 
 Release `crm-fluidez-20261213`, fuente app `e64478d` (automanize-app `main`). Realtime
