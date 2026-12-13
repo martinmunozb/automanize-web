@@ -1,5 +1,15 @@
 # CRM releases
 
+## Logo de la empresa arrastrable en el editor — 13 diciembre 2026
+
+Release `crm-logo-arrastrable-20261213`, fuente app `da0cb67` (rama
+`release-crm-logo-arrastrable-20261213` = `crm-editor-word-20261213` + automanize-app
+#158). En los editores de plantillas (HTML y Word original) el logo de la empresa es
+una imagen encima del texto que se arrastra a su sitio y se quita con la ×; la posición
+se guarda como `{{logo_empresa:x,y}}` y la respetan el PDF y el Word. Sin cambios de base
+de datos ni backend. Copia de entradas previas en
+`/var/backups/automanize/logo-arrastrable-20261213/`.
+
 ## Editar el Word original de las plantillas — 13 diciembre 2026
 
 Release `crm-editor-word-20261213`, fuente app `bbe3f5a` (rama
