@@ -1,5 +1,12 @@
 # CRM releases
 
+## Barra lateral con apartados juntos — 13 diciembre 2026
+
+Release `crm-barra-junta-20261213`, fuente app `6df831e` (automanize-app `main`). Igual que
+`crm-barra-20261213`, pero los grupos de la barra lateral (Inicio, Área de trabajo,
+Cartera, Finanzas) van seguidos, sin el hueco de ~29 px entre ellos. Solo CSS. Sin
+cambios de base de datos ni backend. Recursos anteriores conservados.
+
 ## Barra lateral pizarra, Incidencias y Renovaciones — 13 diciembre 2026
 
 Release `crm-barra-20261213`, fuente app `8b8a546` (automanize-app `main`). Barra lateral
