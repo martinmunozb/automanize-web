@@ -1,5 +1,13 @@
 # CRM releases
 
+## Igdrasil en producción para AYC Propiedades (14 de diciembre de 2026)
+
+La release `crm-igdrasil-ayc-20261214` parte de `crm-resumen-pdf-produccion-20261214` e
+incorpora `020e897` (automanize-app, rama `chore/crm-igdrasil-ayc-20261214` sobre `a361333`).
+Finanzas → Bancos (Igdrasil) deja de mostrarse en automanize-test y se muestra en
+AYC Propiedades. El backend usa ya la app live de Igdrasil, con
+`IGDRASIL_SANDBOX_TENANT_IDS` = AYC y la vinculación automática apagada.
+
 ## PDF personalizable de Resumen propio (14 de diciembre de 2026)
 
 La release `crm-resumen-pdf-produccion-20261214` incorpora el informe
