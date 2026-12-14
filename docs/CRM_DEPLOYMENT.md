@@ -1,5 +1,14 @@
 # CRM releases
 
+## PDF personalizable de Resumen propio — 14 diciembre 2026
+
+Release `crm-resumen-pdf-20261214`, fuente app `191feba`
+(rama `feat/resumen-propio-pdf`). El PDF por inmueble permite elegir qué
+movimientos entran en las cifras y qué apartados se imprimen. La nueva
+maquetación admite el logo de Facturación o una imagen elegida para esa
+exportación. Conserva los recursos de la release anterior. Release web
+preparada, con el manifiesto y la política HTTP verificados localmente.
+
 ## Barra lateral negra — 14 diciembre 2026
 
 Release `crm-barra-negra-20261214`, fuente app `58ca523` (automanize-app `main`). Igual que
