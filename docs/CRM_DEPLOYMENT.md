@@ -1,5 +1,13 @@
 # CRM releases
 
+## Pestañas de Facturación bajo las métricas — 14 diciembre 2026
+
+Release `crm-facturacion-pestanas-20261214`, fuente app `6c9b815` (automanize-app `main`). Igual
+que `crm-gastos-facturacion-20261214`, pero en Facturación › Propietarios las pestañas
+(Propietarios, Facturas, Metodologías, Configuración) van debajo de las tarjetas de
+Ingresos, Coste y Margen. Solo interfaz. Sin cambios de base de datos ni backend.
+Recursos anteriores conservados.
+
 ## Disponibilidad, Gastos y Facturación Polaris — 14 diciembre 2026
 
 Release `crm-gastos-facturacion-20261214`, fuente app `e290cac` (automanize-app `main`).
