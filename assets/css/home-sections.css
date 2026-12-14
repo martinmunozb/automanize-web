@@ -13,7 +13,7 @@
 .video-home main>section:not(.cinema-hero) :is(a,summary):focus-visible{outline:2px solid #a55a00;outline-offset:5px}
 .video-home .trust{padding-block:32px;gap:56px;border-color:var(--section-line)}
 .video-home .trust>p{font-size:12px;line-height:1.7;min-width:145px}
-.video-home .trust .client-list{gap:28px}
+.video-home .trust .client-list{flex-wrap:wrap;gap:28px}
 .video-home .trust .client-list a{font-size:12px;min-height:48px}
 
 /* Three businesses, presented as a directory rather than boxed cards. */
@@ -133,9 +133,9 @@
   .video-home .section-heading{align-items:start;flex-direction:column;gap:22px;margin-bottom:40px}
   .video-home .section-heading>p{max-width:440px}
   .video-home .trust{flex-direction:column;align-items:stretch;gap:20px}
-  .video-home .trust .client-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+  .video-home .trust .client-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}
   .video-home .trust .client-list a{flex-direction:column;text-align:center;align-items:center;font-size:11px}
-  .video-home .trust .client-list .wide-logo{max-width:110px}
+  .video-home .trust .client-list .wide-logo{max-width:min(110px,100%)}
   .video-home .audience-grid article{grid-template-columns:32px minmax(0,1fr) minmax(0,1fr);column-gap:20px}
   .video-home .audience-grid h3{font-size:23px}
   .video-home .feature-grid{gap:0 28px}
