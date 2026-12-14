@@ -1,5 +1,25 @@
 # CRM releases
 
+## Igdrasil en producción también para automanize-test (15 de diciembre de 2026)
+
+La release `crm-igdrasil-ayc-test-20261215` parte de `crm-idealista-goroom-20261215`
+(app `36f5350`) e incorpora `906a022` (automanize-app, rama
+`deploy/crm-igdrasil-ayc-test-20261215`; el cambio está en el PR #167). Finanzas → Bancos
+(Igdrasil live) se muestra en AYC Propiedades y en automanize-test. El backend tiene
+`IGDRASIL_SANDBOX_TENANT_IDS` con los dos tenants (`/opt/automanize-banking/.env.igdrasil`).
+
+Activa en `https://automanize.com/app/`. Se verificaron los 126 recursos en el dominio
+público. Copia de recuperación en
+`/var/backups/automanize/crm-before-igdrasil-ayc-test-20261215T102257Z/app.tar.gz`.
+
+## Igdrasil en producción para AYC Propiedades (14 de diciembre de 2026)
+
+La release `crm-igdrasil-ayc-20261214` parte de `crm-resumen-pdf-produccion-20261214` e
+incorpora `020e897` (automanize-app, rama `chore/crm-igdrasil-ayc-20261214` sobre `a361333`).
+Finanzas → Bancos (Igdrasil) deja de mostrarse en automanize-test y se muestra en
+AYC Propiedades. El backend usa ya la app live de Igdrasil, con
+`IGDRASIL_SANDBOX_TENANT_IDS` = AYC y la vinculación automática apagada.
+
 ## PDF personalizable de Resumen propio (14 de diciembre de 2026)
 
 La release `crm-resumen-pdf-produccion-20261214` incorpora el informe

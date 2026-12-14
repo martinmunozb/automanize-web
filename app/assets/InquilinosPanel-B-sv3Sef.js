@@ -1,0 +1,1 @@
+import{n as e,t}from"./PropietariosPanel-Cyf8toLJ.js";export{t as InquilinosPanel,e as diasAlquiladosEnAnio};
