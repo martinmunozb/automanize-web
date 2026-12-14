@@ -1,5 +1,13 @@
 # CRM releases
 
+## PDF personalizable de Resumen propio (14 de diciembre de 2026)
+
+La release `crm-resumen-pdf-produccion-20261214` incorpora el informe
+personalizable por inmueble sobre `crm-bancos-avisos-20261214`. El build proviene
+de `a361333` en `deploy/resumen-pdf-20261214`, que integra la exportación, la
+leyenda de Interesados y la autorización y avisos de Bancos. La exportación
+admite el logo de Facturación o una imagen elegida para cada informe.
+
 ## Bancos: avisos y autorización firmada (14 de diciembre de 2026)
 
 La release `crm-bancos-avisos-20261214` parte de `crm-leyenda-interesados-20261214` e
