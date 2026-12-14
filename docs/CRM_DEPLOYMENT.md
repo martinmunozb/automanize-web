@@ -1,5 +1,15 @@
 # CRM releases
 
+## Bancos: avisos y autorización firmada (14 de diciembre de 2026)
+
+La release `crm-bancos-avisos-20261214` parte de `crm-leyenda-interesados-20261214` e
+incorpora `00c07f5261f79c380121272184a74629e91f0ab7` (automanize-app: `e6f5219` + PR #164).
+En Finanzas → Bancos (Igdrasil, hoy solo automanize-test) muestra avisos de caducidad y de
+sincronización parada, texto informativo y la firma obligatoria de la autorización de
+conexión bancaria antes de crear el enlace. Requiere el backend
+`automanize-backend:bancos-avisos-20261214` y las migraciones `20261214190000`,
+`20261214191000` y `20261214200000`, ya aplicadas.
+
 ## Leyenda de fases de Interesados (14 de diciembre de 2026)
 
 La release `crm-leyenda-interesados-20261214` añade una leyenda desplegable
