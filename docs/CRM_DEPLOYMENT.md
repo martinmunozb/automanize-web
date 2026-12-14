@@ -1,5 +1,18 @@
 # CRM releases
 
+## Disponibilidad, Gastos y Facturación Polaris — 14 diciembre 2026
+
+Release `crm-gastos-facturacion-20261214`, fuente app `e290cac` (automanize-app `main`).
+Disponibilidad rediseñada con el estilo Polaris (apartado, alta y edición). Gastos: sin
+Análisis; barra superior con Nuevo gasto, Importar facturas y menú «···» (Revisar
+prorrateo del mes, Deducibles y prorrateables, Pago automático); filtros en pestañas de
+estado y una sola barra; deducibles y prorrateables en una única ventana (regla general +
+excepciones por inmueble). Facturación: ajustes de una vez (numeración, empresa emisora,
+Gmail, VeriFactu, metodologías) en tarjetas con ventana emergente; se quitan los
+duplicados «Datos de empresa» y «Tipos de gasto prorrateables»; guardar la configuración
+ya no pisa otros campos de factura_config. Solo interfaz. Sin cambios de base de datos
+ni backend. Recursos anteriores conservados.
+
 ## Panel izquierdo del calendario rehecho — 14 diciembre 2026
 
 Release `crm-calendario-panel-20261214`, fuente app `18b0fd8` (automanize-app `main`). En el
