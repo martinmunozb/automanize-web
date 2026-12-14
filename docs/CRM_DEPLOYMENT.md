@@ -8,6 +8,10 @@ de `a361333` en `deploy/resumen-pdf-20261214`, que integra la exportación, la
 leyenda de Interesados y la autorización y avisos de Bancos. La exportación
 admite el logo de Facturación o una imagen elegida para cada informe.
 
+Activa en `https://automanize.com/app/`. Se verificaron los 126 recursos de la
+release en el VPS y en el dominio público. La copia de recuperación queda en
+`/var/backups/automanize/crm-before-resumen-pdf-20261214T205522Z/app.tar.gz`.
+
 ## Bancos: avisos y autorización firmada (14 de diciembre de 2026)
 
 La release `crm-bancos-avisos-20261214` parte de `crm-leyenda-interesados-20261214` e
