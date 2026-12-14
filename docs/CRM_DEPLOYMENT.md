@@ -1,5 +1,15 @@
 # CRM releases
 
+## Panel izquierdo del calendario rehecho — 14 diciembre 2026
+
+Release `crm-calendario-panel-20261214`, fuente app `18b0fd8` (automanize-app `main`). En el
+Calendario, el panel izquierdo queda en tres bloques limpios sin cajas ni separadores:
+mini calendario, «Mostrar» (casillas de color con contador) e «Incidencias» (solo las
+pendientes, primero las sin fecha, con filtro por gestor y «Programar» en línea). Se
+quitan las resueltas y los textos sobrantes. El panel no se desliza; solo la lista de
+incidencias si es larga. Solo interfaz. Sin cambios de base de datos ni backend.
+Recursos anteriores conservados.
+
 ## Calendario sin deslizar y Google arriba — 14 diciembre 2026
 
 Release `crm-calendario-google-20261214`, fuente app `04b395e` (automanize-app `main`). En el
