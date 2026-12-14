@@ -1,5 +1,19 @@
 # CRM releases
 
+## Contratos de alquiler desde el MCP — 14 diciembre 2026
+
+Activa `crm-contratos-mcp-20261214`, fuente del CRM `285479d` y artefactos web
+`77f85bb`. Sobre la release de Cobros del 13/12, se publicó el enlace al
+borrador y la descarga de la copia privada del PDF. Se verificaron 124
+recursos en el VPS y por HTTPS, cuatro con la inyección de Cloudflare
+retirada al calcular el hash.
+
+La prueba con un usuario sintético abrió la ficha desde su enlace y descargó
+el PDF que había creado el MCP. La descarga usa Supabase REST/RPC y la sesión
+del CRM. La imagen MCP activa es `automanize-mcp:contract-pdf-20261214b`.
+El backup anterior se conserva en
+`/var/backups/automanize/crm-contratos-mcp-20261214/assets-and-entries-before.tar.gz`.
+
 ## Detalle de cobro ordenado — 13 diciembre 2026
 
 Release `crm-cobros-detalle-20261213`, fuente app `dad0260` (automanize-app `main`). En
