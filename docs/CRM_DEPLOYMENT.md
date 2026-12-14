@@ -1,5 +1,19 @@
 # CRM releases
 
+## Leyenda de fases de Interesados (14 de diciembre de 2026)
+
+La release `crm-leyenda-interesados-20261214` añade una leyenda desplegable
+con las doce fases. Parte de `crm-barra-negra-20261214` e incorpora
+`e6f5219646200449e060029002824080d9ecb721` del repositorio de la app.
+La ayuda usa texto local y no añade vías de acceso a datos.
+
+La web está activa. Se verificaron los 124 recursos en origen y en el dominio
+público. Cuatro documentos HTML se comprobaron tras descontar la inyección
+de Cloudflare. También se verificaron las cabeceras, el bloqueo de archivos
+internos y la página pública de privacidad. La copia de recuperación está en
+`/var/backups/automanize/crm-before-leyenda-20261214T174244Z`.
+
+
 ## Barra lateral negra — 14 diciembre 2026
 
 Release `crm-barra-negra-20261214`, fuente app `58ca523` (automanize-app `main`). Igual que
