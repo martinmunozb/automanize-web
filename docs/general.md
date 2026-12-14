@@ -54,6 +54,10 @@ Web de marketing y utilidades de **Automanize** / **Nize**. Hospedada en `automa
 
 ---
 
+La sección «Clientes de Automanize» de la portada incluye a A&C Propiedades,
+con su logo en `assets/images/ayc-propiedades.webp` y un enlace al perfil
+`https://www.instagram.com/ayc.propiedades_/`.
+
 ## Sistema multi-tenant (Nize)
 
 - Cada inmobiliaria cliente es un **tenant** (tabla `tenants` en Supabase).
