@@ -1,5 +1,14 @@
 # CRM releases
 
+## Calendario sin deslizar y Google arriba — 14 diciembre 2026
+
+Release `crm-calendario-google-20261214`, fuente app `04b395e` (automanize-app `main`). En el
+Calendario, la barra lateral ya no se desliza entera: mini calendario y filtros quedan
+fijos y solo la lista de incidencias desplaza si es larga. La conexión con Google
+Calendar pasa a la barra superior (botón «Conectar Google»; conectado, un botón con la G
+que abre Sincronizar tareas / Desconectar). Solo interfaz. Sin cambios de base de datos
+ni backend. Recursos anteriores conservados.
+
 ## Detalle de cobro ordenado — 13 diciembre 2026
 
 Release `crm-cobros-detalle-20261213`, fuente app `dad0260` (automanize-app `main`). En
