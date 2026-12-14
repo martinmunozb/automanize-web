@@ -2,9 +2,10 @@
 
 ## Barra lateral negra — 14 diciembre 2026
 
-Release `crm-barra-negra-20261214`, fuente app `b971388` (automanize-app `main`). Igual que
+Release `crm-barra-negra-20261214`, fuente app `58ca523` (automanize-app `main`). Igual que
 `crm-facturacion-pestanas-20261214`, pero la barra lateral del CRM pasa a negro (estilo
-Shopify) en tema claro y oscuro. Solo interfaz. Sin cambios de base de datos ni backend.
+Shopify) en tema claro y oscuro. El menú de perfil y el buscador de la barra ya no
+muestran texto blanco sobre fondo blanco. Solo interfaz. Sin cambios de base de datos ni backend.
 Recursos anteriores conservados.
 
 ## Pestañas de Facturación bajo las métricas — 14 diciembre 2026
