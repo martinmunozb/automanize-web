@@ -423,3 +423,12 @@ sitio (copia previa `<página>.antes-datos-publicos`; `--revertir` las restaura)
 Requiere el backend con `/publico` desplegado antes:
 `curl -s -o /dev/null -w '%{http_code}' https://backend.automanize.com/webhook/crm-api/publico/v1/tenants`
 → `404` (ruta montada; la tabla no está en la lista).
+
+## crm-drive-20261215
+
+Rama `release/crm-drive-20261215`, app `deploy/crm-api-resto-20261215` (`3b5e934`):
+la release activa (`crm-api-resto-20261215`) más `0d3a6c9` de `main`. Los fallos de
+Google Drive que el CRM comunica al monitor conservan su código real (404, 403,
+429…) en vez de quedar todos como «La operación no pudo completarse», y el aviso
+de operación lenta ya no puede llegar después del éxito y dejarla «sin confirmar».
+Sin cambios de interfaz. No depende de ningún cambio del backend.
