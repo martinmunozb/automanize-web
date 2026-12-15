@@ -2,6 +2,10 @@
 
 ## Igdrasil sin textos de prueba (15 de diciembre de 2026)
 
+Actualizada como `crm-igdrasil-textos-20261215b` (app `ac24708`): el error genérico de Bancos
+tampoco dice «Sandbox». El backend se desplegó como `automanize-backend:igdrasil-textos-20261215`
+(imagen viva + mensajes sin «de prueba»; mismo cambio en automanize-backend `e752472`).
+
 La release `crm-igdrasil-textos-20261215` parte de `crm-igdrasil-ayc-test-20261215` e
 incorpora `6869078` (automanize-app, `deploy/crm-igdrasil-ayc-test-20261215`). En Finanzas →
 Bancos las opciones son «Particular» y «Sociedad», y títulos, botones y avisos dejan de decir
