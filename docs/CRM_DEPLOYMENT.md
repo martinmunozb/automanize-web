@@ -432,3 +432,15 @@ Google Drive que el CRM comunica al monitor conservan su código real (404, 403,
 429…) en vez de quedar todos como «La operación no pudo completarse», y el aviso
 de operación lenta ya no puede llegar después del éxito y dejarla «sin confirmar».
 Sin cambios de interfaz. No depende de ningún cambio del backend.
+
+## crm-drive-20261215-b
+
+Rama `release/crm-drive-20261215-b`, app `deploy/crm-api-resto-20261215` (`c8beb31`):
+`crm-drive-20261215` más `37c8fe5` y `f44f981` de `main`. Desaparece el modo antiguo
+de Drive (Apps Script y Drive de Automanize): toda empresa usa su propio Google Drive
+conectado. Si una empresa tiene carpetas en el Drive de Automanize, al conectar el
+suyo el CRM no las sustituye y avisa de que Automanize copiará sus documentos
+(Superadmin → Drive → «Copiar documentos»). Electron deja de exponer `/api/drive`.
+**Requiere el backend de `fix/drive-fiable-20261215` desplegado antes**
+(`scripts/restaurar-produccion.sh`), que añade `/webhook/crm-api/superadmin/drive-migracion`.
+Comprobación: `GET .../webhook/crm-api/superadmin/drive-migracion` sin sesión → `401`.
