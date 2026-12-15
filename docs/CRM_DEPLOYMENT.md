@@ -73,6 +73,20 @@ number or pausing automatic replies for 24 h (`tenants.contacto_gestor_modo`).
 Requires backend `sql/027_contacto_gestor_pausa.sql` (applied 2026-11-16) and
 backend#87 (deployed). No other UI text changes versus the previous release.
 
+## Formulario de interesados por tipo de alojamiento — 15/12/2026
+
+Release `crm-formulario-tipo-20261215`, fuente automanize-app `dc480b4`
+(rama `deploy/crm-formulario-tipo-20261215`): la versión activa `2778b88`
+(`crm-sidebar-movil-20261215`) más un único cambio, el mismo que está en `main`
+como `3514dc0`. En Preguntas del formulario → Formulario de piso aparece el nivel
+"Por tipo de alojamiento". Orden: habitación → su piso → tipo → propietario →
+todos los pisos → general.
+
+Requiere `inmuebles/sql_formulario_variante_tipo.sql`, aplicado en producción el
+15/12/2026. Ese día también se creó el formulario de GoRoom para "Estudio con
+cocina y baño" (`sql_goroom_formulario_preguntas.sql`). Las pruebas previas de
+`build:web` pasan.
+
 ## Barra lateral Polaris en móvil — 15/12/2026
 
 Release `crm-sidebar-movil-20261215`, fuente automanize-app `2778b88`
