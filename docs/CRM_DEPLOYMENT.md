@@ -378,3 +378,18 @@ los recursos de `/webhook/crm-api`. Sin cambios de interfaz.
 **Requiere el backend `5044ab6` desplegado antes** (`src/crmApi` actualizado).
 Comprobación: `GET https://backend.automanize.com/webhook/crm-api/inquilinos`
 sin sesión → `401`. Las pruebas previas de `build:web` pasan.
+
+## API del CRM: inmuebles, habitaciones y propietarios por el backend — 15/12/2026
+
+Release `crm-api-inmuebles-20261215`, fuente automanize-app `7231608`
+(rama `deploy/crm-api-inmuebles-20261215`): la versión activa `95aebb8`
+(`crm-api-inquilinos-20261215`) más un único cambio, el mismo que está en `main`
+como `7148467`. `pisos`, `habitaciones`, `propietarios` y
+`relaciones_inmueble_propietario` dejan de consultarse directamente en todo el
+CRM. Además, las altas hechas con `insertWithTenant` (Importar: cobros,
+inquilinos, ocupantes y unidades) y el Deshacer de Cobros e Inquilinos pasan
+por la API. Sin cambios de interfaz.
+
+**Requiere el backend `1cea088` desplegado antes** (`src/crmApi` actualizado).
+Comprobación: `GET https://backend.automanize.com/webhook/crm-api/pisos` sin
+sesión → `401`. Las pruebas previas de `build:web` pasan.
