@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8" />
+  <script src="/assets/js/nize-datos-publicos-v1.js"></script>
 <!-- Google Consent Mode: reutiliza la preferencia del sitio. -->
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);} (function(){var c=null;try{c=JSON.parse(localStorage.getItem('automanize_cookie_consent'));}catch(e){}var s=c&&c.marketing?'granted':'denied';gtag('consent','default',{ad_storage:s,ad_user_data:s,ad_personalization:s,analytics_storage:s,functionality_storage:'granted',security_storage:'granted',wait_for_update:500});})();</script>
 <!-- Google Tag Manager -->
@@ -458,13 +459,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   async function sbGet(table, qs) {
     const url = new URL(`${SUPABASE_URL}/rest/v1/${table}`);
     Object.entries(qs).forEach(([k, v]) => url.searchParams.set(k, v));
-    const r = await fetch(url.toString(), { headers: BASE_HEADERS });
+    const r = await nizeFetchDatos(url.toString(), { headers: BASE_HEADERS });
     if (!r.ok) { const t = await r.text(); throw new Error(`GET ${table}: ${r.status} ${t}`); }
     return r.json();
   }
 
   async function sbRpc(fn, params) {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+    const r = await nizeFetchDatos(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
       method: 'POST',
       headers: BASE_HEADERS,
       body: JSON.stringify(params),

@@ -410,3 +410,16 @@ pisos enviados. Sin cambios de interfaz.
 **Requiere el backend `a2a24f2` desplegado antes** (`src/crmApi` actualizado).
 Comprobación: `GET https://backend.automanize.com/webhook/crm-api/pagos-inmueble`
 sin sesión → `401`. Las pruebas previas de `build:web` pasan.
+
+**Páginas públicas (misma release).** `formulario`, `pago`, `gastos-revision`,
+`seleccionar`, `usar-demo`, `reservas`, `alta-agencia`, `panel-interno` y la
+analítica de `nize.html` (`landing.js`) dejan de llamar a PostgREST de Supabase:
+pasan por `https://backend.automanize.com/webhook/crm-api/publico/v1/`, que solo
+deja usar las tablas y funciones de su lista (backend `src/crmApi/publico.js`).
+Como en el servidor hay páginas con cambios que no están en git, no se sustituyen:
+se trae `assets/js/nize-datos-publicos-v1.js` y
+`scripts/instalar-datos-publicos.mjs`, y el instalador retoca cada página en su
+sitio (copia previa `<página>.antes-datos-publicos`; `--revertir` las restaura).
+Requiere el backend con `/publico` desplegado antes:
+`curl -s -o /dev/null -w '%{http_code}' https://backend.automanize.com/webhook/crm-api/publico/v1/tenants`
+→ `404` (ruta montada; la tabla no está en la lista).
