@@ -351,3 +351,17 @@ Release `crm-forma-pago-20261116`, source automanize-app branch
 field). Cobros → expanded payment → Contexto shows "Forma de pago": Efectivo when
 `pagos.es_efectivo`, otherwise "No efectivo" once collected. Separate from the AI
 verdict. No data, route or permission changes.
+
+## API del CRM: carga central y cobros por el backend — 15/12/2026
+
+Release `crm-api-pagos-20261215`, fuente automanize-app `cbd93c8`
+(rama `deploy/crm-api-pagos-20261215`): la versión activa `dc480b4`
+(`crm-formulario-tipo-20261215`) más un único cambio, el mismo que está en `main`
+como `91b6592`. El CRM deja de consultar Supabase directamente para la carga
+central y para la tabla `pagos`: usa `https://backend.automanize.com/webhook/crm-api`
+con el JWT del usuario (RLS intacta). Sin cambios de interfaz.
+
+**Requiere el backend con `/webhook/crm-api` desplegado antes** (automanize-backend
+`d8a4a4b`, `docs/crm-api.md`); sin él el CRM no carga datos. Comprobación:
+`curl -s -o /dev/null -w '%{http_code}' https://backend.automanize.com/webhook/crm-api/yo`
+→ `401`. Las pruebas previas de `build:web` pasan.
