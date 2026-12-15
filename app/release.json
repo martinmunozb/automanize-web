@@ -1,7 +1,7 @@
 {
-  "id": "crm-api-inmuebles-20261215",
-  "createdAt": "2026-12-15T19:00:42.535Z",
-  "sourceCommit": "7231608125dca7fc3130af4e510ad957b923fb91",
+  "id": "crm-api-resto-20261215",
+  "createdAt": "2026-12-15T21:02:55.353Z",
+  "sourceCommit": "5a985a938123a2b62220c256ff96742d2be61209",
   "entry": "assets/renderer-web-p4y61E8y.js",
   "documents": [
     "renderer-web.html",
