@@ -620,6 +620,52 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 </div>
 
+<!-- MODAL: ficha de alta completa -->
+<div class="modal-overlay" id="altaFichaModal">
+  <div class="modal-box wide">
+    <div class="modal-head">
+      <div class="modal-title" id="altaFichaTitle">Ficha de alta</div>
+      <button class="modal-close" onclick="document.getElementById('altaFichaModal').classList.remove('show')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="altaDocs" style="background:#fafafa;border:1px solid #eee;border-radius:12px;padding:16px;margin-bottom:8px">
+        <div style="font-weight:700;margin-bottom:10px">Contrato y mandato SEPA</div>
+        <div class="row-2">
+          <div class="field"><label class="field-label">Nº de oferta</label><input type="text" id="docOferta" placeholder="0003/26" /></div>
+          <div class="field"><label class="field-label">Fecha</label><input type="date" id="docFecha" /></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label class="field-label">Montaje (€ sin IVA)</label><input type="number" step="0.01" id="docMontaje" /></div>
+          <div class="field"><label class="field-label">Plan (nombre del archivo)</label><input type="text" id="docPlan" /></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label class="field-label">Tramo 1–50 inmuebles (€/mes)</label><input type="number" step="0.01" id="docTramo1" /></div>
+          <div class="field"><label class="field-label">Tramo 51–100 inmuebles (€/mes)</label><input type="number" step="0.01" id="docTramo2" /></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label class="field-label">Mensualidad (€ sin IVA)</label><input type="number" step="0.01" id="docMensual" /><div id="docMensualHint" style="font-size:11.5px;color:#999;margin-top:4px"></div></div>
+          <div class="field"><label class="field-label">Referencia del mandato SEPA</label><input type="text" id="docRefSepa" placeholder="AUTOMANIZE-002" /></div>
+        </div>
+        <details open style="margin-bottom:12px">
+          <summary style="cursor:pointer;font-weight:600;font-size:13px;margin-bottom:10px">Datos del cliente en el contrato (tal cual salen, editables)</summary>
+          <div id="docCamposContrato"></div>
+        </details>
+        <details open style="margin-bottom:12px">
+          <summary style="cursor:pointer;font-weight:600;font-size:13px;margin-bottom:10px">Datos del deudor en el SEPA (tal cual salen, editables)</summary>
+          <div id="docCamposSepa"></div>
+        </details>
+        <div id="docErr" class="alert alert-err"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-primary" style="flex:1" onclick="altaDescargarContrato(this)">Descargar contrato (PDF)</button>
+          <button class="btn btn-primary" style="flex:1" onclick="altaDescargarSepa(this)">Descargar SEPA (PDF)</button>
+        </div>
+      </div>
+      <div id="altaFichaBody"></div>
+      <button class="btn btn-ghost" style="margin-top:14px" onclick="altaCopiarFicha(this)">Copiar todo</button>
+    </div>
+  </div>
+</div>
+
 <!-- MODAL: cliente (seguimiento) -->
 <div class="modal-overlay" id="crmClienteModal">
   <div class="modal-box wide">
@@ -1383,7 +1429,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <tbody>
         ${respuestas.map(r => `
           <tr>
-            <td data-label="Agencia"><strong>${escHtml(r.nombre_agencia)}</strong>${r.razon_social ? `<div style="font-size:11.5px;color:#999">${escHtml(r.razon_social)}</div>` : ''}</td>
+            <td data-label="Agencia"><strong>${escHtml(r.nombre_agencia)}</strong>${r.razon_social ? `<div style="font-size:11.5px;color:#999">${escHtml(r.razon_social)}</div>` : ''}${r.datos && Object.keys(r.datos).length ? `<div><a class="factura-link" href="#" onclick="altaVerFicha('${escJs(r.id)}');return false;">📋 Ficha completa</a></div>` : ''}</td>
             <td data-label="Fiscal">${r.nif ? escHtml(r.nif) : '<span class="no-factura">—</span>'}</td>
             <td data-label="Persona">${escHtml(r.persona_rellena)}</td>
             <td data-label="Contacto">${escHtml(r.email_contacto || '—')}${r.telefono_admin ? `<div style="font-size:11.5px;color:#999">${escHtml(r.telefono_admin)}</div>` : ''}${r.telefono_whatsapp ? `<div style="font-size:11.5px;color:#999">WA: ${escHtml(r.telefono_whatsapp)}</div>` : ''}</td>
@@ -1397,6 +1443,277 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         `).join('')}
       </tbody>
     </table>`;
+  }
+
+  let altaFichaTexto = '';
+
+  function altaFichaSecciones(d) {
+    const e = d.empresa || {}, rep = d.representante, c = d.contacto || {}, a = d.administrador || {};
+    const s = d.sepa || {}, cfg = d.configuracion || {};
+    const domicilio = [e.direccion, e.piso_puerta].filter(Boolean).join(', ');
+    const secciones = [
+      ['Contrato y facturas', [
+        ['Tipo', e.tipo === 'sociedad' ? 'Sociedad' : 'Autónomo'],
+        [e.tipo === 'sociedad' ? 'Razón social' : 'Nombre y apellidos', e.razon_social],
+        ['Nombre comercial', e.nombre_comercial],
+        [e.tipo === 'sociedad' ? 'CIF' : 'NIF', e.nif],
+        ['Domicilio', domicilio],
+        ['CP · Localidad · Provincia', [e.cp, e.localidad, e.provincia].filter(Boolean).join(' · ')],
+        ['País', e.pais],
+        ...(rep ? [['Representante legal', rep.nombre], ['DNI/NIE representante', rep.dni], ['Cargo', rep.cargo]] : []),
+        ['Email de contacto', c.email],
+        ['Teléfono de contacto', c.telefono],
+        ['Email de facturación', c.email_facturacion || c.email],
+      ]],
+      ['Mandato SEPA (deudor)', [
+        ['Titular de la cuenta', s.titular],
+        ['Domicilio del titular', s.direccion],
+        ['CP · Localidad · Provincia', [s.cp, s.localidad, s.provincia].filter(Boolean).join(' · ')],
+        ['País', s.pais],
+        ['IBAN', s.iban],
+        ['BIC', s.bic],
+      ]],
+      ['Nuevo tenant (Superadmin)', [
+        ['Nombre en Nize', e.nombre_comercial],
+        ['Administrador', [a.nombre, a.apellidos].filter(Boolean).join(' ')],
+        ['Email de acceso', a.email],
+        ['Teléfono', a.telefono],
+        ['Nombre fiscal (factura)', e.razon_social],
+        ['NIF (factura)', e.nif],
+        ['Dirección (factura)', [domicilio, [e.cp, e.localidad].filter(Boolean).join(' '), e.provincia].filter(Boolean).join(', ')],
+        ['IBAN cobro inquilinos', cfg.iban_inquilinos],
+        ['Banco', cfg.banco],
+        ['WhatsApp de avisos', cfg.telefono_whatsapp],
+        ['Nº de inmuebles', cfg.num_inmuebles],
+        ['Otras personas con acceso', cfg.otros_usuarios],
+      ]],
+    ];
+    if (d.notas) secciones.push(['Notas', [['Notas', d.notas]]]);
+    return secciones;
+  }
+
+  function altaVerFicha(id) {
+    const r = respuestas.find(x => x.id === id);
+    if (!r) return;
+    const secciones = altaFichaSecciones(r.datos || {});
+    altaFichaTexto = secciones.map(([t, filas]) =>
+      `${t.toUpperCase()}\n` + filas.filter(([, v]) => v !== null && v !== undefined && v !== '').map(([k, v]) => `${k}: ${v}`).join('\n')
+    ).join('\n\n');
+    document.getElementById('altaFichaTitle').textContent = r.nombre_agencia;
+    document.getElementById('altaFichaBody').innerHTML = secciones.map(([t, filas]) => `
+      <h4 style="margin:18px 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:#999">${escHtml(t)}</h4>
+      <table class="data-table"><tbody>
+        ${filas.map(([k, v]) => `<tr><td style="width:40%;color:#999">${escHtml(k)}</td><td style="white-space:pre-wrap;user-select:all">${v !== null && v !== undefined && v !== '' ? escHtml(String(v)) : '<span class="no-factura">—</span>'}</td></tr>`).join('')}
+      </tbody></table>`).join('');
+    altaDocsPrecargar(r);
+    document.getElementById('altaFichaModal').classList.add('show');
+  }
+
+  // ── Contrato (Word) y mandato SEPA (PDF) a partir de las plantillas privadas ──
+  // Apps Script que rellena la plantilla de Google Docs y devuelve el PDF (scripts/apps-script-documentos.gs)
+  const ALTA_DOCS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzUHV_yX12Y75Pxf_CjWRB6jJ2E9K_8A6TjmQpzbPyYm2Vbf5CJBjtTQwXXWKNQEsqlog/exec';
+  const ALTA_PLANTILLA_SEPA = 'plantillas/mandato-sepa.pdf';
+  const ALTA_DOCS_KEY = 'altaDocsUltimos';
+  let altaDocsFicha = null;
+
+  // "0002/26" -> "0003/26"; "AUTOMANIZE-001" -> "AUTOMANIZE-002"
+  function altaSiguiente(v) {
+    return String(v || '').replace(/\d+/, n => String(Number(n) + 1).padStart(n.length, '0'));
+  }
+
+  function altaMensualPorTramo(num, t1, t2) {
+    if (!num || !t1 || !t2) return null;
+    if (num <= 50) return t1;
+    if (num <= 100) return t2;
+    return t2 + 47 * Math.ceil((num - 100) / 50);
+  }
+
+  function altaDocsActualizarMensual() {
+    const num = altaDocsFicha?.datos?.configuracion?.num_inmuebles;
+    const m = altaMensualPorTramo(num, Number(document.getElementById('docTramo1').value), Number(document.getElementById('docTramo2').value));
+    if (m !== null) document.getElementById('docMensual').value = m;
+    document.getElementById('docMensualHint').textContent = num ? `Según el tramo: ${num} inmuebles` : 'El cliente no indicó el nº de inmuebles';
+  }
+
+  function altaDocsPrecargar(r) {
+    altaDocsFicha = r;
+    const u = JSON.parse(localStorage.getItem(ALTA_DOCS_KEY) || '{}');
+    const $d = id => document.getElementById(id);
+    $d('docOferta').value = u.oferta ? altaSiguiente(u.oferta) : '';
+    $d('docRefSepa').value = u.refSepa ? altaSiguiente(u.refSepa) : '';
+    $d('docFecha').value = new Date().toISOString().slice(0, 10);
+    $d('docMontaje').value = u.montaje ?? 2436;
+    $d('docPlan').value = u.plan ?? 'ELITE GOLD';
+    $d('docTramo1').value = u.tramo1 ?? 106;
+    $d('docTramo2').value = u.tramo2 ?? 147;
+    $d('docErr').style.display = 'none';
+    $d('docTramo1').oninput = $d('docTramo2').oninput = altaDocsActualizarMensual;
+    altaDocsActualizarMensual();
+
+    // Texto exacto que va en cada documento; se puede retocar antes de generarlo
+    const d = r.datos || {}, e = d.empresa || {}, c = d.contacto || {}, s = d.sepa || {};
+    const localidad = [e.localidad, e.provincia && e.provincia !== e.localidad ? e.provincia : ''].filter(Boolean).join(', ');
+    altaDocsCampos('docCamposContrato', [
+      ['CLIENTE_NOMBRE', 'Nombre o razón social', e.razon_social],
+      ['CLIENTE_DIRECCION', 'Dirección', [e.direccion, e.piso_puerta].filter(Boolean).join(', ')],
+      ['CLIENTE_CP_LOCALIDAD', 'CP - Localidad', `${altaCpContrato(e.cp)} - ${localidad}`],
+      ['CLIENTE_DOC', 'NIF / CIF', `${e.tipo === 'sociedad' ? 'CIF' : 'NIF'}: ${e.nif || ''}`],
+      ['CLIENTE_TEL', 'Teléfono', altaTelContrato(c.telefono)],
+      ['CLIENTE_EMAIL', 'Correo', c.email],
+      ['VB_NOMBRE', 'Nombre en la firma (V.º B.º)', String(e.razon_social || '').toLocaleUpperCase('es-ES')],
+    ]);
+    const fechaLocalidad = () => `${altaFechaEs($d('docFecha').value)} - ${s.localidad || ''}`;
+    altaDocsCampos('docCamposSepa', [
+      ['Nombre_Deudor', 'Titular', s.titular],
+      ['Direccion_Deudor', 'Dirección', s.direccion],
+      ['CP-Poblacion-Provincia_Deudor', 'CP - Población - Provincia', [s.cp, s.localidad, s.provincia].filter(Boolean).join(' - ')],
+      ['Pais_Deudor', 'País', s.pais],
+      ['IBAN', 'IBAN', String(s.iban || '').replace(/(.{4})/g, '$1 ').trim()],
+      ['BIC', 'BIC', s.bic],
+      ['Fecha_-_Localidad', 'Fecha - Localidad de firma', fechaLocalidad()],
+    ]);
+    $d('docFecha').oninput = () => { document.querySelector('#docCamposSepa [data-k="Fecha_-_Localidad"]').value = fechaLocalidad(); };
+  }
+
+  function altaDocsCampos(id, campos) {
+    const el = document.getElementById(id);
+    el.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:0 12px';
+    el.innerHTML = campos.map(([k, label, v]) =>
+      `<div class="field"><label class="field-label">${escHtml(label)}</label><input type="text" data-k="${escHtml(k)}" value="${escHtml(v ?? '')}" /></div>`
+    ).join('');
+  }
+
+  function altaDocsLeerCampos(id) {
+    return Object.fromEntries([...document.querySelectorAll(`#${id} [data-k]`)].map(i => [i.dataset.k, i.value.trim()]));
+  }
+
+  function altaDocsLeer() {
+    const v = id => document.getElementById(id).value.trim();
+    const p = {
+      oferta: v('docOferta'), fecha: v('docFecha'), montaje: Number(v('docMontaje')), plan: v('docPlan'),
+      tramo1: Number(v('docTramo1')), tramo2: Number(v('docTramo2')), mensual: Number(v('docMensual')), refSepa: v('docRefSepa'),
+    };
+    return p;
+  }
+
+  function altaDocsError(msg) {
+    const el = document.getElementById('docErr');
+    el.textContent = msg;
+    el.style.display = msg ? 'block' : 'none';
+  }
+
+  function altaDocsGuardarUltimos(cambios) {
+    const u = JSON.parse(localStorage.getItem(ALTA_DOCS_KEY) || '{}');
+    localStorage.setItem(ALTA_DOCS_KEY, JSON.stringify({ ...u, ...cambios }));
+  }
+
+  function altaCargarScript(src, global) {
+    if (window[global]) return Promise.resolve();
+    return new Promise((ok, ko) => {
+      const s = document.createElement('script');
+      s.src = src; s.onload = ok; s.onerror = () => ko(new Error('No se pudo cargar ' + global));
+      document.head.appendChild(s);
+    });
+  }
+
+  async function altaBajarPlantilla(path) {
+    const { data, error } = await db.storage.from('onboarding-archivos').download(path);
+    if (error || !data) throw new Error('No se encontró la plantilla ' + path);
+    return data.arrayBuffer();
+  }
+
+  function altaDescargarBlob(blob, nombre) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = nombre.replace(/[\\/:*?"<>|]/g, '-');
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+
+  const altaFechaEs = iso => iso ? iso.split('-').reverse().join('/') : '';
+  // 2436 -> "2.436’00" (formato del contrato)
+  function altaImporteContrato(n) {
+    const [e, c] = Number(n).toFixed(2).split('.');
+    return `${e.replace(/\B(?=(\d{3})+(?!\d))/g, '.')}’${c}`;
+  }
+  // 106 -> "106"; 106.5 -> "106,50"
+  const altaImporteTramo = n => Number.isInteger(Number(n)) ? String(n) : Number(n).toFixed(2).replace('.', ',');
+  // "30201" -> "30.201"
+  const altaCpContrato = cp => /^\d{5}$/.test(cp || '') ? `${cp.slice(0, 2)}.${cp.slice(2)}` : (cp || '');
+  // "643633847" -> "+34 643 63 38 47"
+  function altaTelContrato(t) {
+    const d = String(t || '').replace(/[^\d+]/g, '').replace(/^\+?34(?=\d{9}$)/, '');
+    return /^\d{9}$/.test(d) ? `+34 ${d.slice(0, 3)} ${d.slice(3, 5)} ${d.slice(5, 7)} ${d.slice(7)}` : String(t || '');
+  }
+  async function altaDescargarContrato(btn) {
+    altaDocsError('');
+    const p = altaDocsLeer();
+    if (!p.oferta || !p.fecha || !p.montaje || !p.tramo1 || !p.tramo2 || !p.mensual) {
+      altaDocsError('Rellena nº de oferta, fecha, montaje, tramos y mensualidad.'); return;
+    }
+    if (!ALTA_DOCS_SCRIPT_URL) { altaDocsError('Falta configurar el Apps Script de documentos (ALTA_DOCS_SCRIPT_URL).'); return; }
+    const txt = btn.textContent; btn.disabled = true; btn.textContent = 'Generando…';
+    try {
+      const [mensE, mensC] = altaImporteContrato(p.mensual).split('’');
+      const cliente = altaDocsLeerCampos('docCamposContrato');
+      const valores = {
+        ...cliente,
+        OFERTA_NUM: p.oferta,
+        FECHA: altaFechaEs(p.fecha),
+        MONTAJE: altaImporteContrato(p.montaje),
+        MENSUAL_E: mensE,
+        MENSUAL_C: mensC,
+        TRAMO1: altaImporteTramo(p.tramo1),
+        TRAMO2: altaImporteTramo(p.tramo2),
+      };
+      const nombre = `${cliente.CLIENTE_NOMBRE || altaDocsFicha.nombre_agencia} _ Oferta Comercial _ Automanize${p.plan ? ' _ ' + p.plan : ''}`;
+      const { data: ses } = await db.auth.getSession();
+      // text/plain para que el navegador no haga preflight: Apps Script no lo admite
+      const res = await fetch(ALTA_DOCS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ tipo: 'contrato', token: ses?.session?.access_token, nombre, valores }),
+      });
+      const out = await res.json();
+      if (!out.ok) throw new Error(out.error || 'No se pudo generar el contrato.');
+      const bin = Uint8Array.from(atob(out.pdf), ch => ch.charCodeAt(0));
+      altaDescargarBlob(new Blob([bin], { type: 'application/pdf' }), `${nombre}.pdf`);
+      altaDocsGuardarUltimos({ oferta: p.oferta, montaje: p.montaje, plan: p.plan, tramo1: p.tramo1, tramo2: p.tramo2 });
+    } catch (err) {
+      altaDocsError(err.message || 'No se pudo generar el contrato.');
+    } finally {
+      btn.disabled = false; btn.textContent = txt;
+    }
+  }
+
+  async function altaDescargarSepa(btn) {
+    altaDocsError('');
+    const p = altaDocsLeer();
+    const s = altaDocsLeerCampos('docCamposSepa');
+    if (!p.refSepa) { altaDocsError('Rellena la referencia del mandato.'); return; }
+    const txt = btn.textContent; btn.disabled = true; btn.textContent = 'Generando…';
+    try {
+      await altaCargarScript('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js', 'PDFLib');
+      const pdf = await PDFLib.PDFDocument.load(await altaBajarPlantilla(ALTA_PLANTILLA_SEPA));
+      const form = pdf.getForm();
+      const set = (campo, v) => form.getTextField(`topmostSubform[0].Page1[0].${campo}[0]`).setText(String(v || ''));
+      set('Referencia', p.refSepa);
+      for (const [campo, v] of Object.entries(s)) set(campo, v);
+      form.getRadioGroup('topmostSubform[0].Page1[0].Pago[0]').select('0'); // pago recurrente
+      const bytes = await pdf.save();
+      altaDescargarBlob(new Blob([bytes], { type: 'application/pdf' }), `Mandato SEPA _ ${s.Nombre_Deudor || altaDocsFicha.nombre_agencia} _ ${p.refSepa}.pdf`);
+      altaDocsGuardarUltimos({ refSepa: p.refSepa });
+    } catch (err) {
+      altaDocsError(err.message || 'No se pudo generar el SEPA.');
+    } finally {
+      btn.disabled = false; btn.textContent = txt;
+    }
+  }
+
+  async function altaCopiarFicha(btn) {
+    try { await navigator.clipboard.writeText(altaFichaTexto); btn.textContent = 'Copiado ✓'; }
+    catch { btn.textContent = 'No se pudo copiar'; }
+    setTimeout(() => { btn.textContent = 'Copiar todo'; }, 2000);
   }
 
   function altaRenderArchivos(archivos) {
@@ -1414,12 +1731,20 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     const wrap = document.getElementById('tokensWrap');
     if (!tokens.length) { wrap.innerHTML = ''; return; }
 
-    wrap.innerHTML = `<table class="data-table" style="margin-top:8px">
+    // Enlace general: siempre el mismo, cada envío llega como una solicitud aparte
+    const general = tokens.find(t => t.reutilizable);
+    const linkGeneral = general ? `${location.origin}/alta-agencia` : '';
+    wrap.innerHTML = (general ? `<div style="background:#fafafa;border:1px solid #eee;border-radius:12px;padding:16px;margin:8px 0 16px">
+        <div style="font-weight:700;margin-bottom:4px">Enlace general (siempre el mismo)</div>
+        <div style="font-size:12.5px;color:#999;margin-bottom:10px">Sirve para cualquier cliente y no caduca. Cada envío llega a «Solicitudes recibidas»; si no lo apruebas, no pasa nada.</div>
+        <div style="display:flex;gap:8px"><input type="text" readonly value="${escHtml(linkGeneral)}" style="flex:1" onclick="this.select()" />
+        <button class="btn btn-ghost btn-sm" onclick="navigator.clipboard.writeText('${escJs(linkGeneral)}').then(() => { this.textContent = 'Copiado ✓'; })">Copiar</button></div>
+      </div>` : '') + `<table class="data-table" style="margin-top:8px">
       <thead><tr>
         <th>Agencia</th><th>Contacto</th><th>Estado</th><th>Creado</th><th>Por</th><th></th>
       </tr></thead>
       <tbody>
-        ${tokens.map(t => `
+        ${tokens.filter(t => !t.reutilizable).map(t => `
           <tr>
             <td data-label="Agencia"><strong>${escHtml(t.nombre_agencia)}</strong></td>
             <td data-label="Contacto">${escHtml(t.email_contacto || '—')}</td>
