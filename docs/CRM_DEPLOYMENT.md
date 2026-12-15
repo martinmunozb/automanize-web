@@ -396,10 +396,10 @@ sesión → `401`. Las pruebas previas de `build:web` pasan.
 
 ## API del CRM: resto del CRM y Seendy por el backend — 15/12/2026
 
-Release `crm-api-resto-20261215`, fuente automanize-app `5a985a9`
+Release `crm-api-resto-20261215`, fuente automanize-app `e7d933f`
 (rama `deploy/crm-api-resto-20261215`): la versión activa `7231608`
-(`crm-api-inmuebles-20261215`) más un único cambio, el mismo que está en `main`
-como `75bf777`. Gastos, contratos, facturación, calendario, incidencias,
+(`crm-api-inmuebles-20261215`) más cuatro cambios, los mismos que están en `main`
+como `75bf777`, `ed6c7a7`, `d653496` y `704ccad`. Gastos, contratos, facturación, calendario, incidencias,
 clientes, captación, perfiles, notificaciones, superadministración (incluidas
 las altas de agencias) y Seendy dejan de consultar Supabase directamente: el CRM
 ya no hace ninguna consulta directa a tablas ni funciones. Siguen directos el
@@ -407,9 +407,9 @@ inicio de sesión, Storage, Realtime y las funciones Edge. Arregla también la
 carpeta de Drive del inquilino (`callDriveApi` sin importar) y la lista de
 pisos enviados. Sin cambios de interfaz.
 
-**Requiere el backend `a2a24f2` desplegado antes** (`src/crmApi` actualizado).
-Comprobación: `GET https://backend.automanize.com/webhook/crm-api/pagos-inmueble`
-sin sesión → `401`. Las pruebas previas de `build:web` pasan.
+**Requiere el backend `1bbc827` desplegado antes** (`src/crmApi` actualizado).
+Comprobación: `GET https://backend.automanize.com/webhook/crm-api/publico/v1/tenants`
+sin sesión → `404` (con el backend anterior da `401`). Las pruebas previas de `build:web` pasan.
 
 **Páginas públicas (misma release).** `formulario`, `pago`, `gastos-revision`,
 `seleccionar`, `usar-demo`, `reservas`, `alta-agencia`, `panel-interno` y la
