@@ -1,5 +1,18 @@
 # CRM releases
 
+## Aviso al conectar Gmail (15 de diciembre de 2026)
+
+La release `crm-aviso-gmail-20261215` parte de la versión activa
+`crm-igdrasil-ayc-20261214` e incorpora `da910e0` de automanize-app.
+Cuando el intento de conectar Gmail se rechaza, la actualización automática
+al recuperar el foco conserva el aviso. La prueba de navegador simula el
+rechazo por falta de Drive y verifica que se pueda volver a intentar.
+
+Activa en `https://automanize.com/app/`. Se verificaron los 126 recursos
+en el VPS y en el dominio público, con cuatro HTML normalizados por la
+inyección de Cloudflare. Copia de recuperación en
+`/var/backups/automanize/crm-before-aviso-gmail-20261215T095546Z/app.tar.gz`.
+
 ## Igdrasil en producción para AYC Propiedades (14 de diciembre de 2026)
 
 La release `crm-igdrasil-ayc-20261214` parte de `crm-resumen-pdf-produccion-20261214` e
