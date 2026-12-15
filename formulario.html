@@ -1075,10 +1075,27 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       S.tenantEmail = tenantInfo?.email_contacto || '';
       S.tieneWhatsapp = S.mode === 'public' ? (tenantInfo?.tiene_whatsapp !== false) : true;
 
-      // Preguntas activas del tenant
+      // Enlace de un inmueble concreto: si sigue disponible, puede tener su
+      // formulario personalizado (habitación → piso → propietario → todos los
+      // pisos). Si no lo tiene, o el inmueble ya no está, va el general.
+      let varianteId = null;
+      if (inmuebleId) {
+        try {
+          const rows = await sbRpc('get_inmueble_publico', { p_tenant_id: tenantId, p_id: inmuebleId });
+          S.inmueble = (Array.isArray(rows) ? rows[0] : rows) || null;
+        } catch { S.inmueble = null; }
+        if (S.inmueble) {
+          try {
+            varianteId = await sbRpc('get_formulario_variante', { p_tenant_id: tenantId, p_inmueble_id: inmuebleId }) || null;
+          } catch { varianteId = null; }
+        }
+      }
+
+      // Preguntas activas del formulario que toca
       const tp = await sbGet('tenant_preguntas', {
         select: 'id,pregunta_id,tipo_input,pregunta_texto_custom,opciones_custom,reglas_descarte,orden',
         tenant_id: `eq.${tenantId}`,
+        variante_id: varianteId ? `eq.${varianteId}` : 'is.null',
         activa: 'eq.true',
         order: 'orden.asc',
       });
@@ -1133,15 +1150,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       }
 
       // Enlace de un inmueble concreto: se muestra arriba y sobran las
-      // preguntas de zona y calle. Si ya no está disponible, formulario normal.
-      if (inmuebleId) {
-        try {
-          const rows = await sbRpc('get_inmueble_publico', { p_tenant_id: tenantId, p_id: inmuebleId });
-          S.inmueble = (Array.isArray(rows) ? rows[0] : rows) || null;
-        } catch { S.inmueble = null; }
-        if (S.inmueble) {
-          S.steps = S.steps.filter(s => !['dynamic_zone_multi_select', 'dynamic_street_multi_select'].includes(s.tipo_input));
-        }
+      // preguntas de zona y calle.
+      if (S.inmueble) {
+        S.steps = S.steps.filter(s => !['dynamic_zone_multi_select', 'dynamic_street_multi_select'].includes(s.tipo_input));
       }
 
       // Zonas dinámicas para dynamic_zone_multi_select
