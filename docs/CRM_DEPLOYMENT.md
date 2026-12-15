@@ -443,4 +443,5 @@ suyo el CRM no las sustituye y avisa de que Automanize copiará sus documentos
 (Superadmin → Drive → «Copiar documentos»). Electron deja de exponer `/api/drive`.
 **Requiere el backend de `fix/drive-fiable-20261215` desplegado antes**
 (`scripts/restaurar-produccion.sh`), que añade `/webhook/crm-api/superadmin/drive-migracion`.
-Comprobación: `GET .../webhook/crm-api/superadmin/drive-migracion` sin sesión → `401`.
+Comprobación en el VPS: `sudo docker inspect automanize-backend --format '{{.Config.Image}}'`
+→ `automanize-backend:crm-drive-20261215`.
