@@ -271,3 +271,46 @@ Pendiente detectado, sin cambios: el evento de Calendly
 `automanize/30min` que inserta `agendar-llamada.html` está eliminado en
 Calendly (`event_type_deleted`), por lo que el paso 2 de `que-es-nize.html`
 muestra «Esta dirección de Calendly no es válida».
+
+### Despliegue en producción — 15/12/2026
+
+PR #130 integrado en `main` (`71e8b2a`) y publicado en `/var/www/automanize`.
+No se hizo `git pull`: el checkout del VPS está en
+`release/crm-modo-oscuro-20261203`, con releases del CRM preparadas sin
+commit. Se copiaron solo los 32 archivos del PR:
+
+- 29 eran idénticos en producción a la base del PR (`b7c53c3`) y se
+  sustituyeron.
+- `crm.html`, `solicitar-demo.html` y `alta-agencia.html` tenían en
+  producción contenido que no está en `main`. Se aplicaron solo los cambios
+  del PR encima de la versión de producción (fusión a tres vías), conservando
+  ese contenido.
+
+Copia previa: `/var/backups/automanize/responsive-movil-20261215-123038.tar.gz`
+(32 archivos). No se reiniciaron contenedores ni se modificó Caddy.
+
+Incidencia del despliegue, corregida en el momento: el paquete se generó con
+el `tar` de macOS e incluyó 37 archivos AppleDouble (`._*`) que quedaron en
+la carpeta pública. Se borraron (antes no había ninguno), y todas esas rutas
+devuelven 404. Para próximos paquetes desde macOS: `COPYFILE_DISABLE=1 tar …`.
+
+Verificación pública: las páginas afectadas responden 200 (las `.html`
+redirigen 301 a la URL sin extensión). `automanize-dock.css?v=20261215`,
+`home-video.css?v=20261215-1` y `cookie-consent.js?v=10` coinciden byte a
+byte con lo desplegado. Sin desplazamiento horizontal a 320 y 375 px. Se
+conservan el vídeo de `solicitar-demo` y el bloque «Conexión con ChatGPT y
+Claude» de los planes.
+
+**Desfase entre producción y `main`.** La rama del VPS tiene 38 commits que no
+están en `main`, entre ellos panel interno, formulario por piso, SQL de
+finanzas y Seendy. Los tres archivos fusionados dependen de PR todavía
+abiertos:
+
+- `crm.html` → #109, con logos y CSS. Tras #130 tiene conflicto en `crm.html`
+  por dos líneas contiguas: `cookie-consent.js?v=10` y
+  `rental-subpages.css?v=20261120-1`. Hay que conservar ambas.
+- `alta-agencia.html` → #122.
+- `solicitar-demo.html` → #126, con el vídeo.
+
+Hasta integrarlos, un `git pull` en el VPS a una versión de `main` sin esos
+cambios retiraría ese contenido de producción.
