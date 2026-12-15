@@ -73,6 +73,33 @@ number or pausing automatic replies for 24 h (`tenants.contacto_gestor_modo`).
 Requires backend `sql/027_contacto_gestor_pausa.sql` (applied 2026-11-16) and
 backend#87 (deployed). No other UI text changes versus the previous release.
 
+## Barra lateral Polaris en móvil — 15/12/2026
+
+Release `crm-sidebar-movil-20261215`, fuente automanize-app `2778b88`
+(rama `deploy/crm-sidebar-movil-20261215`): es la versión activa
+`b7a1ef6` (`crm-idealista-ayc-20261215`, rama `feat/idealista-ayc-gmail`) más
+un único cambio de CSS. En móvil, la barra lateral negra de Polaris
+(`position: relative`) pesaba más que el cajón móvil (`position: fixed`).
+Cerrada, seguía ocupando su ancho y el CRM quedaba en ~100px a la derecha.
+Ahora queda fuera del flujo en todos los apartados, como ya pasaba en
+Disponibilidad. El mismo arreglo sobre `main` del CRM está en
+Automanize/automanize-app#170.
+
+Comprobado con `dev:polaris-crm` (datos sintéticos) a 320/390/768/1280px:
+contenido a ancho completo; el cajón se abre superpuesto y se cierra al tocar
+fuera o al navegar; escritorio sin cambios. `build:web` y sus pruebas previas
+pasan, y `check-crm-release.mjs` verifica 126 archivos.
+
+Publicación en el VPS: primero 79 recursos nuevos y después `assets/version.json`,
+`renderer-web.html`, `index.html` y `release.json`. Copia previa de esos cuatro
+en `/var/backups/automanize/crm-sidebar-movil-20261215-124440.tar.gz`. Los
+2749 archivos de `app/` coinciden con esta rama. Los recursos del manifiesto
+coinciden en público; los HTML difieren solo por el script de Cloudflare.
+
+La release anterior `crm-idealista-ayc-20261215` no estaba commiteada en la
+web. Esta rama parte de `main` (`crm-realtime-20261215`) y conserva los
+recursos anteriores.
+
 ## Visual people directory published — 2026-11-16
 
 Prepared on `release/crm-personas-visual-20261116`, based on the complete
