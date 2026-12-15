@@ -1,5 +1,14 @@
 # CRM releases
 
+## Igdrasil sin textos de prueba (15 de diciembre de 2026)
+
+La release `crm-igdrasil-textos-20261215` parte de `crm-igdrasil-ayc-test-20261215` e
+incorpora `6869078` (automanize-app, `deploy/crm-igdrasil-ayc-test-20261215`). En Finanzas →
+Bancos las opciones son «Particular» y «Sociedad», y títulos, botones y avisos dejan de decir
+«de prueba» o «Sandbox». Solo textos. Se verificaron los 126 recursos en el dominio público.
+Copia de recuperación en
+`/var/backups/automanize/crm-before-igdrasil-textos-20261215T104104Z/app.tar.gz`.
+
 ## Igdrasil en producción también para automanize-test (15 de diciembre de 2026)
 
 La release `crm-igdrasil-ayc-test-20261215` parte de `crm-idealista-goroom-20261215`
