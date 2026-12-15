@@ -14,6 +14,10 @@
     left: 50%;
     bottom: 1.4rem;
     z-index: 60;
+    /* El ancho del dock incluye su relleno y su borde: con content-box la
+       barra móvil medía 100vw - 1.4rem MÁS el relleno y se salía de la
+       pantalla por los dos lados. */
+    box-sizing: border-box;
     display: flex;
     align-items: flex-end;
     gap: .55rem;
@@ -154,14 +158,19 @@
    uno grande. Sin ancho fijo no habría forma de subir de ~40px sin que
    el séptimo icono se saliera. */
 @media (max-width: 760px) {
+    /* Ancho de cada icono = (pantalla - márgenes laterales - relleno del
+       dock - borde) / 7. El mínimo de 36px solo actúa en móviles de 320px;
+       desde 360px los iconos miden 42px o más. */
     .floating-dock {
-        --dock-size: clamp(44px, calc((100vw - 2.6rem) / 7 - 4px), 58px);
-        width: calc(100vw - 1.4rem);
+        --dock-gutter: .7rem;
+        --dock-pad: .45rem;
+        --dock-size: clamp(36px, calc((100vw - 2 * var(--dock-gutter) - 2 * var(--dock-pad) - 2px) / 7), 58px);
+        width: calc(100vw - 2 * var(--dock-gutter));
         max-width: 480px;
         gap: 0;
         justify-content: space-between;
-        padding: .5rem .6rem;
-        bottom: .9rem;
+        padding: var(--dock-pad);
+        bottom: calc(.9rem + env(safe-area-inset-bottom, 0px));
     }
 
     .dock-item { width: var(--dock-size); height: var(--dock-size); }
@@ -175,6 +184,20 @@
     }
 
     .dock-tooltip { font-size: 12px; }
+    /* Los globos de los extremos se alinean con su icono para no salirse
+       de la pantalla. */
+    .dock-item:first-child .dock-tooltip { left: 0; transform: translateY(4px); }
+    .dock-item:first-child:hover .dock-tooltip,
+    .dock-item:first-child:focus-visible .dock-tooltip { transform: translateY(0); }
+    .dock-item:last-child .dock-tooltip { left: auto; right: 0; transform: translateY(4px); }
+    .dock-item:last-child:hover .dock-tooltip,
+    .dock-item:last-child:focus-visible .dock-tooltip { transform: translateY(0); }
+
     .dock-panel { width: min(240px, calc(100vw - 2rem)); }
     .dock-panel a { font-size: 13.5px; padding: .58rem .75rem; }
+
+    /* El dock está fijo abajo y en móvil ocupa todo el ancho: sin este
+       hueco tapaba los enlaces legales del final del pie de página. */
+    body:has(> .floating-dock),
+    body:has(.floating-dock) { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
 }

@@ -125,7 +125,10 @@
       '#automanize-cookie-banner .acb-toggle{display:flex;align-items:center;gap:8px;font-size:13px;}',
       '#automanize-cookie-banner .acb-toggle input[type=checkbox]{accent-color:#6b6b62;}',
       '#automanize-cookie-banner .acb-settings-actions{display:flex;flex-wrap:wrap;gap:10px;}',
-      '#automanize-cookie-banner .acb-save{background:#ffca28;color:#181811;border-color:#ffca28;}'
+      '#automanize-cookie-banner .acb-save{background:#ffca28;color:#181811;border-color:#ffca28;}',
+      // El display:flex de .acb-settings anulaba el atributo hidden y el panel salía siempre abierto.
+      '#automanize-cookie-banner .acb-settings[hidden]{display:none;}',
+      '@media (max-width:480px){#automanize-cookie-banner{padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px));}#automanize-cookie-banner .acb-box{padding:16px;}#automanize-cookie-banner .acb-btn{flex:1 1 auto;min-height:44px;}}'
     ].join('');
     document.head.appendChild(style);
   }
@@ -144,7 +147,7 @@
         '</div>' +
         '<div class="acb-settings" id="acb-settings" hidden>' +
           '<label class="acb-toggle"><input type="checkbox" checked disabled /> Necesarias (siempre activas)</label>' +
-          '<label class="acb-toggle"><input type="checkbox" id="acb-marketing" checked /> Publicidad / medición (Google Analytics y Meta Pixel)</label>' +
+          '<label class="acb-toggle"><input type="checkbox" id="acb-marketing" /> Publicidad / medición (Google Analytics y Meta Pixel)</label>' +
           '<div class="acb-settings-actions">' +
             '<button type="button" class="acb-btn acb-reject" id="acb-reject">Rechazar</button>' +
             '<button type="button" class="acb-btn acb-save" id="acb-save">Guardar preferencias</button>' +

@@ -233,3 +233,41 @@ SSIM ≈0,99 frente al 4K. Un error de decodificación HEVC pasa a H.264.
 Validación: 16 pruebas del vídeo correctas (las 2 de `main` que fallan siguen igual).
 Misma emulación sobre la versión nueva: 4 Mbps, póster ~7 s y luego 0 paradas y 0
 fotogramas perdidos de 425; 1,6 Mbps, 0 paradas. Sin iPhone físico en la sesión.
+
+## Adaptación móvil de la web pública — 15/12/2026
+
+Revisión de todas las páginas públicas a 320, 360, 375, 390, 430, 768 y
+844 px (vertical y horizontal) con Chromium. Ninguna página tiene ya
+desplazamiento horizontal. Se conservan textos, enlaces, formularios, pagos y
+flujos; no cambian rutas ni datos.
+
+- `assets/css/automanize-dock.css` (`?v=20261215`): el dock móvil usa
+  `box-sizing: border-box` y se ajusta al ancho de la pantalla (antes se salía
+  por los lados). Los globos de los extremos no se salen, se respeta la zona
+  segura inferior y el cuerpo reserva hueco para que el dock no tape el final
+  del pie.
+- `our-services.html`: el bloque «Cómo funciona» ya no ensancha la página
+  (`min-w-0`) y en móvil los pasos de cada fase se apilan en vertical; el
+  carrusel de WhatsApp queda centrado.
+- `facturacion.html`: la tarjeta «Importar desde Excel» y el resumen trimestral
+  caben en 320 px.
+- `diseno-web.html` y `radar.html`: el botón secundario «Hablar con el equipo»
+  era blanco sobre fondo claro (invisible); usa `am-cta-secondary`.
+- `usar-demo.html`, `alta-crm.html` y `alta-agencia.html`: campos dentro de la
+  tarjeta y a 16 px en móvil (Safari de iPhone ya no amplía la página al
+  tocarlos).
+- `agendar-llamada.html`: el iframe de Calendly ya no fuerza 320 px de ancho.
+- `pago-nize.html`: la tarjeta de pago ya no se sale de la pantalla en móvil.
+- `nize-privacy.html`: las URL largas se parten.
+- `index.html` + `assets/css/home-video.css` (`?v=20261215-1`): en móvil
+  horizontal, el botón «Ver Nize» queda dentro del primer pantallazo.
+- `assets/js/cookie-consent.js` (`?v=10`): el panel «Personalizar cookies» salía
+  siempre abierto, porque su `display:flex` anulaba `hidden`. Ahora solo se abre
+  al pulsar el botón. La casilla de publicidad/medición ya no viene marcada de
+  antemano. En móvil, los botones ocupan el ancho disponible con una altura
+  táctil de 44 px.
+
+Pendiente detectado, sin cambios: el evento de Calendly
+`automanize/30min` que inserta `agendar-llamada.html` está eliminado en
+Calendly (`event_type_deleted`), por lo que el paso 2 de `que-es-nize.html`
+muestra «Esta dirección de Calendly no es válida».

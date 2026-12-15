@@ -45,7 +45,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         rel="stylesheet" />
 
     <link rel="stylesheet" href="assets/css/automanize-theme.css" />
-    <link rel="stylesheet" href="assets/css/automanize-dock.css" />
+    <link rel="stylesheet" href="assets/css/automanize-dock.css?v=20261215" />
     <script src="assets/js/automanize-ui.js?v=20260830" defer></script>
 
     <style>
@@ -107,6 +107,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         }
         .demo-campo input {
             width: 100%;
+            box-sizing: border-box;
             font: inherit;
             font-size: .88rem;
             color: var(--text);
@@ -117,6 +118,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             transition: border-color .18s, box-shadow .18s;
         }
         .demo-campo input::placeholder { color: #a5a5b0; }
+        /* 16px en móvil: con menos, Safari de iPhone amplía la página al tocar el campo. */
+        @media (max-width: 760px) { .demo-campo input { font-size: 16px; } }
         .demo-campo input:focus {
             outline: none;
             border-color: var(--primary);
@@ -149,7 +152,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             accent-color: var(--primary);
         }
         .demo-campo-check > span:not(.demo-error) {
-            flex: 1 1 auto; font-size: .82rem; font-weight: 400; line-height: 1.5; color: var(--muted);
+            flex: 1 1 0; min-width: 0; font-size: .82rem; font-weight: 400; line-height: 1.5; color: var(--muted);
         }
         .demo-campo-check > span:not(.demo-error) a { color: var(--text); text-decoration: underline; }
         .demo-campo-check .demo-error { flex-basis: 100%; }
