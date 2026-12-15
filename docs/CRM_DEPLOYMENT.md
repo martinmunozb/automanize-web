@@ -1,5 +1,16 @@
 # CRM releases
 
+## Tiempo real sin recargar (15 de diciembre de 2026)
+
+La release `crm-realtime-20261215b` parte de `crm-igdrasil-textos-20261215b` (app `ac24708`) e
+incorpora automanize-app#168 (`a4330cd`), fusionado en `deploy/crm-realtime-20261215` (`83612dd`).
+El canal global de Realtime pedía `gestores_zonas`, que no existe en producción, y Supabase
+rechazaba el canal entero: la web solo veía cambios externos (MCP, móvil, otra pestaña) al
+recargar. Ahora esa tabla solo se suscribe si existe. La ficha de contrato y las visitas del
+calendario también se refrescan solas. Ya se habían publicado en `supabase_realtime`
+`contratos`, `plantillas_contrato`, `contratos_configuracion`, `pagos_propietario`,
+`calendario_tareas_gestores` y `tipos_inmueble`. Sin cambios de backend.
+
 ## Igdrasil sin textos de prueba (15 de diciembre de 2026)
 
 Actualizada como `crm-igdrasil-textos-20261215b` (app `ac24708`): el error genérico de Bancos
