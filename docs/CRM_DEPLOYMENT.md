@@ -1,5 +1,18 @@
 # CRM releases
 
+## Gmail para Idealista de GoRoom (15 de diciembre de 2026)
+
+La release `crm-idealista-goroom-20261215` añade **Finanzas → Gmail para
+Idealista** al administrador de GoRoom (automanize-app `36f5350`). El
+administrador autoriza desde esa cuenta el buzón que recibe los avisos.
+La bandeja de facturas continúa reservada a su piloto anterior.
+
+Requiere la migración `idealista_goroom_gmail` y la imagen
+`automanize-backend:idealista-goroom-gmail-20261215` (fuente `87fd8e0`).
+Se verificaron los 126 recursos de la publicación y la presencia del botón
+«Conectar Gmail» en una sesión real de administrador de GoRoom. Copia de
+recuperación en `/var/backups/automanize/crm-before-idealista-goroom-20261215T101606Z/app.tar.gz`.
+
 ## Aviso al conectar Gmail (15 de diciembre de 2026)
 
 La release `crm-aviso-gmail-20261215` parte de la versión activa
