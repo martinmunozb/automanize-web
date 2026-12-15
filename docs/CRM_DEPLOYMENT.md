@@ -839,3 +839,10 @@ Finanzas → Bancos muestra Igdrasil Sandbox contra `backend.automanize.com`
 (imagen `automanize-backend:igdrasil-invicta-20261202`, solo ese tenant).
 Conserva la vista Agrupada. Copia previa en
 `/var/backups/automanize/igdrasil-invicta-20261202/web-before.tar.gz`.
+
+## Idealista en GoRoom (15 de diciembre de 2026)
+
+La release `crm-idealista-respuestas-20261215` parte de la versión con tiempo
+real. Añade el interruptor de respuesta automática en Gmail para Idealista
+y la confirmación escrita de desconexión. Los avisos en espera muestran
+si la respuesta está pausada o la plantilla de Meta sigue pendiente.
