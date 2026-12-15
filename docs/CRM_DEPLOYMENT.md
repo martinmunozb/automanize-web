@@ -365,3 +365,16 @@ con el JWT del usuario (RLS intacta). Sin cambios de interfaz.
 `d8a4a4b`, `docs/crm-api.md`); sin él el CRM no carga datos. Comprobación:
 `curl -s -o /dev/null -w '%{http_code}' https://backend.automanize.com/webhook/crm-api/yo`
 → `401`. Las pruebas previas de `build:web` pasan.
+
+## API del CRM: inquilinos, ocupantes y alertas por el backend — 15/12/2026
+
+Release `crm-api-inquilinos-20261215`, fuente automanize-app `95aebb8`
+(rama `deploy/crm-api-inquilinos-20261215`): la versión activa `cbd93c8`
+(`crm-api-pagos-20261215`) más un único cambio, el mismo que está en `main`
+como `54ce8c9`. Las tablas `inquilinos`, `inquilinos_clientes` e
+`inquilino_alertas` dejan de consultarse directamente en todo el CRM y pasan por
+los recursos de `/webhook/crm-api`. Sin cambios de interfaz.
+
+**Requiere el backend `5044ab6` desplegado antes** (`src/crmApi` actualizado).
+Comprobación: `GET https://backend.automanize.com/webhook/crm-api/inquilinos`
+sin sesión → `401`. Las pruebas previas de `build:web` pasan.
