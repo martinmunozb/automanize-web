@@ -32,6 +32,9 @@
 @media(max-width:800px){.video-home .nav-wrap{width:calc(100% - 48px);min-height:88px}.video-home .header .brand{font-size:24px}.video-home .main-nav{background:#18241f;color:#fff;border-color:#ffffff20;padding:24px;gap:12px}.video-home .main-nav a{color:#fff}.video-home .main-nav .button{color:#171710}.video-home .menu-toggle{border:0;background:transparent}.cinema-hero{min-height:max(640px,100svh)}.cinema-video{object-position:58% center}.cinema-shade{background:linear-gradient(90deg,#0c1814b3,#0c18144d),linear-gradient(0deg,#0c18144d,transparent 60%)}.cinema-content{width:calc(100% - 56px);padding:125px 0 110px}.cinema-content h1{font-size:clamp(40px,7.4vw,58px);line-height:1.12;letter-spacing:-.045em;max-width:660px}.cinema-description{font-size:16px;margin-top:26px;max-width:340px}.cinema-content .brand-cta-row{margin-top:30px}.cinema-primary{min-height:54px;padding:16px 26px}.cinema-footer{width:calc(100% - 48px);bottom:22px}}
 @media(max-width:420px){.cinema-content h1{font-size:39px}.cinema-content{width:calc(100% - 44px)}.cinema-description{max-width:290px;font-size:15px}.video-home .nav-wrap{width:calc(100% - 40px)}}
 @media(prefers-reduced-motion:reduce){.cinema-primary,.video-home .main-nav a{transition:none}}
+/* Móvil en horizontal (pantalla baja): la portada medía 680px y el botón
+   "Ver Nize" quedaba por debajo del primer pantallazo. */
+@media(max-height:500px) and (orientation:landscape){.cinema-hero{min-height:100svh}.cinema-content{padding:96px 0 48px}.cinema-content h1{font-size:clamp(30px,5vw,44px)}.cinema-description{margin-top:14px}.cinema-content .brand-cta-row{margin-top:18px}.cinema-footer{display:none}}
 
 /* Shared CTA finish: warm orange, restrained depth, optically aligned icon. */
 .video-home .button.brand-button {
