@@ -1,0 +1,1 @@
+import{n as e,t}from"./PropietariosPanel-DnP8MQ9e.js";export{t as InquilinosPanel,e as diasAlquiladosEnAnio};
