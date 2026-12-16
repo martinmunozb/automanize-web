@@ -79,6 +79,9 @@
                 return;
             }
 
+            var intentos = 0;
+            function cargar() {
+            intentos += 1;
             fetch(API + encodeURIComponent(token), { headers: { Accept: 'application/json' }, cache: 'no-store', referrerPolicy: 'no-referrer' })
                 .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
                 .then(function (res) {
@@ -91,10 +94,18 @@
                     document.getElementById('fs-titulo').textContent = 'Contrato' + (numero ? ' ' + numero : '');
                     document.getElementById('fs-sub').textContent = d.empresa ? d.empresa + ' · firma electrónica' : 'Firma electrónica segura';
                     if (d.estado === 'firmada') { mensaje('✅', 'Este contrato ya está firmado', 'No tienes que hacer nada más. La inmobiliaria ya tiene el contrato firmado.'); return; }
+                    if (d.estado === 'preparando') {
+                        if (intentos >= 10) { mensaje('⏳', 'La firma todavía se está preparando', 'Vuelve a abrir el enlace en un minuto.'); return; }
+                        mensaje('⏳', 'Preparando la firma…', 'Un momento, estamos preparando el contrato para que lo firmes.');
+                        setTimeout(cargar, 3000);
+                        return;
+                    }
                     if (d.estado !== 'abierta' || !d.sesion) { mensaje('⌛', 'El enlace ha caducado', 'Pide a la inmobiliaria que te envíe un enlace nuevo para firmar.'); return; }
                     abrirFirma(d.sesion);
                 })
                 .catch(function () { mensaje('⚠️', 'No se pudo cargar el contrato', 'Revisa tu conexión y vuelve a abrir el enlace.'); });
+            }
+            cargar();
 
             function abrirFirma(s) {
                 var url = ORIGEN_FIRMA + '/signature-requests/' + encodeURIComponent(s.signatureRequestId)
