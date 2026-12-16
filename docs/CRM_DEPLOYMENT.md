@@ -2,7 +2,7 @@
 
 ## Standby que avisa y vista del formulario final — 16 diciembre 2026
 
-`crm-solicitudes-standby-20261216`, fuente app `9c4023d`, sobre `crm-interesados-solicitudes-20261216`.
+`crm-solicitudes-standby-20261216b`, fuente app `dc1c12f`, sobre `crm-interesados-solicitudes-20261216`.
 Cambian las entradas del CRM y `formulario.html` (guarda `pendiente` con el motivo cuando el
 backend dice que el WhatsApp al gestor no ha salido). Requiere antes la migración
 `sql_formulario_aviso_pendiente.sql` (app) y el backend con `POST /solicitudes/:id/standby` (#124).
