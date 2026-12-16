@@ -1,132 +1,132 @@
 {
-  "id": "crm-inventario-fotos-20261216",
-  "createdAt": "2026-12-16T16:49:26.000Z",
-  "sourceCommit": "063fd01a5b1edf180176024a89988205be62054f",
-  "entry": "assets/renderer-web-jEHVAO2F.js",
+  "id": "crm-inventario-fotos-20261216b",
+  "createdAt": "2026-12-16T16:55:34.000Z",
+  "sourceCommit": "eddbeabf83e9e2f7ba7249fa4c45f4a43f9008c8",
+  "entry": "assets/renderer-web-CGDj2RhF.js",
   "documents": [
     "renderer-web.html",
     "seendy.html"
   ],
   "files": [
     {
-      "path": "assets/AutomatizacionesPanel-DScG5dHq.js",
-      "sha256": "70c6302827701fd2554ec00150a1c082bbcb5d8e1d03e5fb994a16316b17abc5"
+      "path": "assets/AutomatizacionesPanel-BAUvgpnH.js",
+      "sha256": "0dce9d12d7ed4eded67c2767df18b44b64ea1b6e17cc12fec5d545c4989312d1"
     },
     {
-      "path": "assets/AyudaPanel-DobLgDzL.js",
-      "sha256": "977dd6a183317853d891a7ec6ad5e9efe74cbb93ef13f2bbbce4e517be0ee9ef"
+      "path": "assets/AyudaPanel-Be3cVeAl.js",
+      "sha256": "85ffba95560ec1a742763e2929c06dab0ffb31928252e05a44b367b9ba97915f"
     },
     {
-      "path": "assets/BankingPanel-CHFkYFPk.js",
-      "sha256": "27995d44687614357474130887e5a371df4d7a6d773931f6330c3e4113e7ae2d"
+      "path": "assets/BankingPanel-Cp6dNtyE.js",
+      "sha256": "f703d3fbad859de2ee9c6e4201a3747e919067ddeb03af08d5c38f87ca9557ed"
     },
     {
-      "path": "assets/BotActivoSwitch-BTzRC5E_.js",
-      "sha256": "f1ec8378ba3d7f080c178033ed6f724d9843799f5f6071cb389f93235bd45dc1"
-    },
-    {
-      "path": "assets/CalendarioPanel-BkesYIFe.js",
-      "sha256": "caea09e37fece00064cba98e28e10bf64e1b1f03d2d26f970ff951484e682f22"
+      "path": "assets/BotActivoSwitch-BlteJQuI.js",
+      "sha256": "ffb0a1224325d4f94464f01532bf662d8204a805fd38624248d740b769c656a7"
     },
     {
       "path": "assets/CalendarioPanel-CoSjiApf.css",
       "sha256": "a37c812011b51f2f90a6f636abc1521f784a49a421203e6a11eb0abec83c2ef9"
     },
     {
-      "path": "assets/CaptacionPanel-C5FeldAN.js",
-      "sha256": "be5808083565130595226c604500a0962c9a3279ccbf465fe5d8489bb7f5eadd"
+      "path": "assets/CalendarioPanel-NqOGqIdc.js",
+      "sha256": "5452ee73783f394a99ef3c6f9e37f603f48d250039d05d718605a43dc42002ac"
     },
     {
       "path": "assets/CaptacionPanel-C_sLF_LD.css",
       "sha256": "7cc2e240211b54b2492e0d448c5a9f063f9f303c9f938c7a0a7d2189a46db6db"
     },
     {
-      "path": "assets/ClientesPanel-Cj6hnwon.js",
-      "sha256": "b0de60cd1ae1fd266c2ea532a7e384c8e1debdabc407ba3121d2534bc50d47a7"
+      "path": "assets/CaptacionPanel-DrPH5QAA.js",
+      "sha256": "af1b235ff0252408b4a43e11fd24b3b4f75123e79d89cf8797af0fbfffd7d24f"
     },
     {
-      "path": "assets/ContabilidadFiscalPanel-m2h9IHp-.js",
-      "sha256": "bb9979b0aef4e168c45e0cd6de933d4c21a7420e6ca0edb8fced615c8e4dfb97"
+      "path": "assets/ClientesPanel-BrafEOyI.js",
+      "sha256": "c7126a4e1bd83be9523d4484bf06bb8c0cf66a8a537ee6ff855a0174ed3554a8"
     },
     {
-      "path": "assets/ContratosPanel-CBS6e0wp.js",
-      "sha256": "44ce3808416f64ea99f82e9cf19562dab8c0cd81458757b3005082463b03e4b5"
+      "path": "assets/ContabilidadFiscalPanel-Dlp__GJA.js",
+      "sha256": "70e224c77f290364d37fec3e9e9a4cf05b530d2996ec40205e80bf84e2996b15"
     },
     {
-      "path": "assets/DisponibilidadPanel-BUWU8vHz.js",
-      "sha256": "3cb24ae7a168b176b4b8736514bb58ae266cff32bcfc30099015f62e21c62195"
+      "path": "assets/ContratosPanel-I88wVlPD.js",
+      "sha256": "818d1e634d4f9f544daa231e51ecc12aa9d0d8aa37f3045a6c2c82e9e30dadbc"
     },
     {
-      "path": "assets/DriveExplorer-x1m1NvOG.js",
-      "sha256": "4c1fee6e2c54d29c9becb1e694d5a482c2d499bb46bad4f0f198cc1520e277ef"
+      "path": "assets/DisponibilidadPanel-CBJf2bXG.js",
+      "sha256": "601e8077d880f4f41566a94ccf7f02ba8498f87ab4580d815b9686f672bf9fc4"
     },
     {
-      "path": "assets/DrivePermisosPanel-hPAfs087.js",
-      "sha256": "c300809c959de4cb2fd6caef1f3dd035af01f0350964f54dadde963c859315b9"
+      "path": "assets/DriveExplorer-BCBQlWxm.js",
+      "sha256": "21d8f49e120817e56d327382e110cad92807c9ae91ca9ac88d328b9859bd0901"
     },
     {
-      "path": "assets/FacturaGastoCampos-CQKos3gC.js",
-      "sha256": "4664052db19a77ce5c2685b2f9c53dc881797c9df68f38222f6d44415292cc3f"
+      "path": "assets/DrivePermisosPanel-CRKQiUgF.js",
+      "sha256": "5b4880afdcab7c1693e77010845cbeecb1eb26f9b5a12c95aa36fe00a4a573d7"
     },
     {
-      "path": "assets/FormularioPreguntasModal-B9UJTfzl.js",
-      "sha256": "0a231120ac2b3d6ea472ecdac4ef611e007672be55ea02a09a8def9dd5a6c730"
+      "path": "assets/FacturaGastoCampos-B_AckCMO.js",
+      "sha256": "f2d0002c106aa7714f8ee280dd944abf335c107db41beecc96ce18e7f246813c"
     },
     {
-      "path": "assets/GarantiasSaldoWidget-BOjOp53m.js",
-      "sha256": "0bc0a5fbe67729d7b80ebea2604cb20db07c06d7891436131e3a225d50b28846"
+      "path": "assets/FormularioPreguntasModal-CXKrbS4c.js",
+      "sha256": "823245bd871130659b588165b9941151c2814c28bcda3122b90205bb184e41fb"
     },
     {
-      "path": "assets/GmailGastosPanel-y9Kekb3M.js",
-      "sha256": "51b1f8f6cabc22aa98a4690c9589216f5fe6e09f27b0cdeea1c5c26c518b24a0"
+      "path": "assets/GarantiasSaldoWidget-B_U_ieOV.js",
+      "sha256": "e83eaeef569f804fed77fc72dbd8c0d09742479fb0da15588061693e028cc38b"
     },
     {
-      "path": "assets/ImportarPanel-Ctxsmmc8.js",
-      "sha256": "0954581b3ca7552009b192f13c8e58f0eb9f7a3190953ecb6acde00529fec609"
+      "path": "assets/GmailGastosPanel-DxMZZ1YE.js",
+      "sha256": "d3c8991b551c99d51060ac8245f852efb3815f588034a6f56ada66b37b17b1bd"
     },
     {
-      "path": "assets/IncidenciasPanel-C0EyOjaK.js",
-      "sha256": "abd760e47d574c104afade8481a08fdd4f57eecbc2a0f4531b7cff706ed1fe5b"
+      "path": "assets/ImportarPanel-BcqCU2Vn.js",
+      "sha256": "3e66c605bb653d5762230e1031fbe5eb30a80c4892535110d8ed84eedc5fd6fe"
+    },
+    {
+      "path": "assets/IncidenciasPanel-C8-no-tn.js",
+      "sha256": "5bf87c9d4a4c826772e242c1a3a08e8d1d8e830c7b8325528c019a4df17debfb"
     },
     {
       "path": "assets/IncidenciasPanel-CfdA7h7w.css",
       "sha256": "5942497f965d7f0d1f21e26f7645bc629ebfa52815f66ecd5fe59e853232a59c"
     },
     {
-      "path": "assets/InmueblesPanel-BCuP3Wtt.js",
-      "sha256": "72f055e3f12df3cac9fc105cccd99f2dbdf3dde95c48581ea9ea40c117395b73"
-    },
-    {
       "path": "assets/InmueblesPanel-CTyH8_rq.css",
       "sha256": "b4ef7bd4b8e1bd879a010820adadf102201b26537c1fea57e424f030467006ba"
     },
     {
-      "path": "assets/InquilinosPanel-1WbtQBHe.js",
-      "sha256": "6a4bb937fe2bdf8f762a6b5c2ad3c74117bea44bca5f881d623df80c4cb02c84"
+      "path": "assets/InmueblesPanel-lLYRCYtk.js",
+      "sha256": "980500b9dd64fe2c2357ccbe9592063536a12aec6a94506bdd50edab1ae4445c"
+    },
+    {
+      "path": "assets/InquilinosPanel-BC-lTTZi.js",
+      "sha256": "76b328103b799770b08f8ff83645673c60c9163fb17ab88b5f3a6dab508e6c7a"
     },
     {
       "path": "assets/LeadsFrame-BeMakR_y.js",
       "sha256": "e6b06b9d815ae6cc8290cbfc345aafcf20d77cefe6fcdca6c7b8211d91cec2f4"
     },
     {
-      "path": "assets/LogsPanel-C4oxLCkN.js",
-      "sha256": "fcfed66b7df0a161f560ea0e2369d9d38e545e455690a15b993f527824b52d99"
+      "path": "assets/LogsPanel-BI079ALx.js",
+      "sha256": "808a83c4b52fdf936657ddfc11356e02b8594be16a2f925db8774a4a0aa1363c"
     },
     {
-      "path": "assets/PagosInmueblePanel-1rRQY6oS.js",
-      "sha256": "3c98dbfa78711cee42f2c6f3d76f551e9a0f1d19da6053044cf7f712d200bd4a"
+      "path": "assets/PagosInmueblePanel-D17D_i1K.js",
+      "sha256": "a38303645cc035bff902d1f895b95de73db5354baca4b597130c3298910d2ef2"
     },
     {
       "path": "assets/PagosInmueblePanel-DsXN-I5d.css",
       "sha256": "830a9ce2e2b9b3dd88ef31d75541a258487a1f2e775f23870f49ec9089b96beb"
     },
     {
-      "path": "assets/PagosPanel-CtpKhHbS.js",
-      "sha256": "21151b7d3f75bc4295824ee74f1243409f6d01a4bfe88f15c88c4647dbff2590"
+      "path": "assets/PagosPanel--3i7Vyny.js",
+      "sha256": "f15b3b12286e88669f9d64e049d2d9b2afff35c9f8b5a66d448cee3e788c56ca"
     },
     {
-      "path": "assets/PropertyHubWorkspace-DruwfYMZ.js",
-      "sha256": "d309f810496fad93e390d869172177bbd241b4229f4a31f2c0147cd9ebdc317f"
+      "path": "assets/PropertyHubWorkspace-sVBcgqWI.js",
+      "sha256": "297a3b245f3f00f4206c4ce5051da3442aa6843fd72fdd0bbea74c6fbf0d2fa6"
     },
     {
       "path": "assets/PropertyOperations-D92eKF68.js",
@@ -137,56 +137,56 @@
       "sha256": "1f1c016148db08a7133242a0e115b5a3232c8c20a8e5aed2184e0e3184dd419c"
     },
     {
-      "path": "assets/PropietariosPanel-CAPxdrGK.js",
-      "sha256": "34e6412b06659b6a38b66e305467017d0dfae1ba8c6be55f5e2962533708827a"
+      "path": "assets/PropietariosPanel-CxoDThpj.js",
+      "sha256": "3423bb047fc13185996ee06360226893b3de65fafdeada8af3fcc32460d9b400"
     },
     {
       "path": "assets/PropietariosPanel-Dlvd87UC.css",
       "sha256": "aa961541658089e3a4316bde741c8ac72c8d57ae987ff0a2172d747c194b7ae8"
     },
     {
-      "path": "assets/RenovacionesPanel-rOg3nVxY.js",
-      "sha256": "d88283e3db6c6f7f3a3f52e2bc7e902ed6372bbd698eea84070f6679091f146f"
+      "path": "assets/RenovacionesPanel-BoNPdL4F.js",
+      "sha256": "b55a3bf222497a951bec35d598e08f83f42017346cb181ddeaeb7643a4bd42b9"
     },
     {
       "path": "assets/ReporteMensualPanel-C9Ql40vl.css",
       "sha256": "688bf7878c72a6f9ed4882d263fe2a011beaa8bf9ab790b542465775e78c736c"
     },
     {
-      "path": "assets/ReporteMensualPanel-DJODV0EL.js",
-      "sha256": "505cfee6f2561a35b36ce79e1d94ab1c52bc1ba6c75cbba8fa899ef26e695aaa"
+      "path": "assets/ReporteMensualPanel-ZIH6y2n1.js",
+      "sha256": "708d62770e760f9e540268f6b4ada8822e0addd625bfb8cc5a7f9d372d6c25fe"
     },
     {
       "path": "assets/ResumenPropioPanel-BJ1ylvfF.css",
       "sha256": "bd19b4781e6f598ba5a16f9e40af5977738c3af77db26ce44358c6500bc5ad4d"
     },
     {
-      "path": "assets/ResumenPropioPanel-D2bLJLyi.js",
-      "sha256": "d7721d432e9a347643119cf1f6541a751ea792896cab18088fcde30f34804cab"
+      "path": "assets/ResumenPropioPanel-hIWGhkEE.js",
+      "sha256": "34a9e8d7cb80e0a5e1fbdb90bd1f0d4076ebc4ccdec94ac915e00e1f17eaad17"
     },
     {
-      "path": "assets/SeendyFrame-CZJRbkUJ.js",
-      "sha256": "30b8b05313fa89c79b9ec3de094fb7a931031e6f52420374ad7312aea5e8bd47"
+      "path": "assets/SeendyFrame-DA1012uu.js",
+      "sha256": "712bcdf2f90543b67554c30d15b60b051818a2194e12c27b66f82d8e06818239"
     },
     {
       "path": "assets/SuperadminPanel-C8BDoWC-.css",
       "sha256": "087968cd08379c5343799fd9507ce574a941edac9d0033b402630647e903a8e8"
     },
     {
-      "path": "assets/SuperadminPanel-Dse5u3PS.js",
-      "sha256": "96735c3013ac8a68d7c753b740fba1a07e20e55a87ab581e69020939ae49f192"
+      "path": "assets/SuperadminPanel-DLY7qHxB.js",
+      "sha256": "5cbe86c0a58d317fa3f0c00a87b40bd15a5bd3ac9d2175761096e08dca8fd81d"
     },
     {
       "path": "assets/UndoToast-BQrQD6Wm.js",
       "sha256": "628c2779ec7626d5b2d3a8f2861aece27e5cd153110812b058e4eeba56f9004f"
     },
     {
-      "path": "assets/WhatsAppPanel-By1_zMV2.js",
-      "sha256": "efd8fc6f7e2bbe0605d654ed383f820eead4a428b1480ac3b0d127204e6d7799"
+      "path": "assets/WhatsAppPanel-CWDf7awM.js",
+      "sha256": "b7f95a3db7cc228cca0a8625ce2bda55ccfc81684b7439675bd4659181d7332c"
     },
     {
-      "path": "assets/adjuntarContratoPdf-Bvubr0Za.js",
-      "sha256": "96ec4b931c48ca7b37170f42ed946696f5ca6fa249e7ab6483ebda72ad24aa2a"
+      "path": "assets/adjuntarContratoPdf-C9QdMz2s.js",
+      "sha256": "bf7a92ed3f2857b55c1f47c629d729a7965ab146cff13a16dd8a916287f62824"
     },
     {
       "path": "assets/avisosProrrateo-DkFvHUrS.js",
@@ -205,16 +205,16 @@
       "sha256": "2d58cea1a56b2fa73672e626f89d8ea55cc5df4ac830cd70de74a831fc22c5ae"
     },
     {
-      "path": "assets/combo-input-urGZvvKi.js",
-      "sha256": "12bcfaee91e886cd46df49c7785c1c5b56541d958ad6a6afc92cc5e0d931665f"
+      "path": "assets/combo-input-CR7AtGOs.js",
+      "sha256": "4d6ca4e9dc5ca6cceb86b4c9355dccd39c158de3219faa0eb3fdead251409fd9"
     },
     {
       "path": "assets/contractOriginal-CzozcQ7R.js",
       "sha256": "6c8b96e0cee14b6345fa1b33d530da9d6f997c868b33f4206634952ca0955e35"
     },
     {
-      "path": "assets/contratoServicioDrive-fgPsGBQo.js",
-      "sha256": "b58b8b00b05d86fb0dcfdf39a5b085127e347e170eab6a18cd6c6bd43a9c15ad"
+      "path": "assets/contratoServicioDrive-DmiGUGBH.js",
+      "sha256": "f470bd7426f5beefb5d56ca2e605200c752de157c10c038bc04a20c03adb96bd"
     },
     {
       "path": "assets/crmApiCliente-Fr6Kivdt.js",
@@ -273,8 +273,8 @@
       "sha256": "14a6baeeb11f9c0af74cc6701427447cf35b64762ac2a4f3e8c9eb99f3a6428c"
     },
     {
-      "path": "assets/inquilinoDrive-B8f_IGJw.js",
-      "sha256": "4041959680fc47fecfac6f48d26755564b72758fc081a8cf28c80c73e308e82c"
+      "path": "assets/inquilinoDrive-DxBtv64o.js",
+      "sha256": "d275fe0773ad0ad2ba782f272c921ffb2da94222ffe3799449863b1de0b19176"
     },
     {
       "path": "assets/interesados-hero-CNrro_K5.png",
@@ -313,8 +313,8 @@
       "sha256": "569e68c5fb1369a7d86954e11ed7adb380b80de3b4db04cc0c6361d3154cafe6"
     },
     {
-      "path": "assets/pagosInmueble-B39B6dcM.js",
-      "sha256": "d18cc2810e5e3f07601d44185ce46bd4c723cf33a322d1553c65fe7317149388"
+      "path": "assets/pagosInmueble-BuCGhnMP.js",
+      "sha256": "0ba6313ea0921ddc451ef4958a78cc82cf473938cc736e8540e3b334e192fb8e"
     },
     {
       "path": "assets/paidFeatures-DPfEfpjy.js",
@@ -357,8 +357,8 @@
       "sha256": "4cefc459ed2ad30f5c937a7281c55ef9cf362391418df26311145021f2e44ab2"
     },
     {
-      "path": "assets/renderer-web-jEHVAO2F.js",
-      "sha256": "3e911e90a0bc702e66090c2eecb0006fd4a46da249e45dfe4716e8076fc47cd0"
+      "path": "assets/renderer-web-CGDj2RhF.js",
+      "sha256": "3a8a612cbb019428189cb11944aec38b5bd5897a4c8473965ade10a2d3a10cf0"
     },
     {
       "path": "assets/rent-to-rent-DZHuH1_2.jpg",
@@ -405,8 +405,8 @@
       "sha256": "6a1f1d7336f44eb8086955e181290ce74127884f524f412e4ca6b4c56fb1eeb7"
     },
     {
-      "path": "assets/useUnsavedChangesGuard-BwAVBMN0.js",
-      "sha256": "e3b59d9bb9e9cfb89aa82fb4142c59691a3ce10a0a549c9918ed3ddffbe866c3"
+      "path": "assets/useUnsavedChangesGuard-CmYv613f.js",
+      "sha256": "ef6187d348fe4dec3218fab609df9a08114d635bb656737326d1c7456ce0e969"
     },
     {
       "path": "assets/utils-BbnU7nV6.js",
@@ -438,11 +438,11 @@
     },
     {
       "path": "assets/version.json",
-      "sha256": "92b56ea589caa26fc6c734e35285c9662e0d60da75a495b8d46e5c3ab839a4b0"
+      "sha256": "c3061f15b98abbce76e9969855a7702f33c4c86815c352afb3c376b6acef9aa5"
     },
     {
-      "path": "assets/viewPreferences-D7LhvSbr.js",
-      "sha256": "afd1be168adff36dff2789e9098ab9dc1e143b65c6ec2eaaecc0edf876021db6"
+      "path": "assets/viewPreferences-CG1FdX2W.js",
+      "sha256": "ef88c3703d746c8646fc17236d530339a5d3ff88eb9c6bc8c9e809819660849a"
     },
     {
       "path": "assets/xlsx-D5EwwyWq.js",
@@ -450,7 +450,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "a5b528747a289c3e892b29e03ecfae84e319fed2647647d12ad4c9c68ea762ff"
+      "sha256": "64e3d62aa96c6fbf2241dc71865c7027a5416b04802c034b5950d8350df84327"
     },
     {
       "path": "leads/internal-leads.css",
@@ -466,7 +466,7 @@
     },
     {
       "path": "renderer-web.html",
-      "sha256": "a5b528747a289c3e892b29e03ecfae84e319fed2647647d12ad4c9c68ea762ff"
+      "sha256": "64e3d62aa96c6fbf2241dc71865c7027a5416b04802c034b5950d8350df84327"
     },
     {
       "path": "seendy.html",
