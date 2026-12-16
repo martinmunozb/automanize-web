@@ -454,3 +454,13 @@ vuelven a pedir en cada cambio de pestaña (solo al salir de Renovaciones) y los
 avisos de vencimiento ya enviados no se reinsertan en cada carga. Era el ruido que
 disparaba el aviso «Consulta de muchos recursos distintos» del monitor de seguridad.
 No depende del backend.
+
+## crm-realtime-20261216
+
+Rama `release/crm-realtime-20261216`, app `deploy/crm-api-resto-20261215` (`20ed761`):
+`crm-avisos-20261216` más `105062c` de `main`. Lo que llega del MCP, el móvil, el
+formulario público o el backend aparece sin recargar: contratos de servicio,
+justificantes de un cobro, alertas de inquilinos y pisos enviados a un interesado
+escuchan Realtime (publicación ampliada con la migración
+`realtime_tablas_externas_20261216`, ya aplicada). Gmail gastos y avisos de Idealista
+se refrescan cada minuto con el panel visible. No depende del backend.
