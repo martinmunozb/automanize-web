@@ -1,5 +1,13 @@
 # CRM releases
 
+## Notificaciones vistas al cerrar el panel — 16 diciembre 2026
+`crm-notificaciones-al-cerrar-20261216`, fuente app `a9ba9e6` (= `dc1c12f` de
+`crm-solicitudes-standby-20261216b` + el cambio). Las notificaciones no leídas ya
+no se marcan al abrir la campana: se marcan al cerrar el panel, salvo las que se
+hayan vuelto a marcar como «no vista» en esa apertura. 124 archivos verificados en
+el VPS. Backup modo 600: `/var/backups/automanize/notificaciones-al-cerrar-20261216/entries-before.tar.gz`.
+Sin instalador nuevo.
+
 ## Standby que avisa y vista del formulario final — 16 diciembre 2026
 
 `crm-solicitudes-standby-20261216b`, fuente app `dc1c12f`, sobre `crm-interesados-solicitudes-20261216`.
