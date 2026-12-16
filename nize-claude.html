@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    (function(){
+      var c = null;
+      try { c = JSON.parse(localStorage.getItem('automanize_cookie_consent')); } catch (e) {}
+      var s = c && c.marketing ? 'granted' : 'denied';
+      gtag('consent', 'default', {
+        ad_storage: s, ad_user_data: s, ad_personalization: s, analytics_storage: s,
+        functionality_storage: 'granted', security_storage: 'granted', wait_for_update: 500
+      });
+    })();
+    gtag('js', new Date());
+    gtag('config', 'G-SQ2QT5PJTL');
+  </script>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-5DJNV3QB');</script>
+<!-- End Google Tag Manager -->
+
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; frame-src 'self' https://www.facebook.com https://www.googletagmanager.com; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://connect.facebook.net https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://www.facebook.com https://connect.facebook.net https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://edjugpekcntzvqaskbmc.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self' https://www.facebook.com; frame-ancestors 'none'; upgrade-insecure-requests " />
+  <meta name="description" content="Cómo conectar Nize con Claude y ChatGPT: requisitos, qué puede hacer el conector, seguridad, límites y ayuda." />
+  <title>Conector de Nize para Claude y ChatGPT | Nize</title>
+  <link rel="icon" type="image/x-icon" href="assets/images/favicon.ico" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/images/favicon-16x16.png" />
+  <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <style>
+    body { font-family: "Spline Sans", sans-serif; }
+    /* Las URL largas del texto legal se parten en vez de ensanchar la página en el móvil. */
+    main a, article a, li a, p a { overflow-wrap: anywhere; }
+  </style>
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://automanize.com/nize-claude.html" />
+  <meta property="og:title" content="Conector de Nize para Claude y ChatGPT | Nize" />
+  <meta property="og:description" content="Cómo conectar Nize con Claude y ChatGPT: requisitos, qué puede hacer el conector, seguridad, límites y ayuda." />
+  <meta property="og:image" content="https://automanize.com/assets/images/automanize-og-image.png" />
+  <meta property="og:image:alt" content="Automanize" />
+  <meta property="og:site_name" content="Automanize" />
+  <meta property="og:locale" content="es_ES" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Conector de Nize para Claude y ChatGPT | Nize" />
+  <meta name="twitter:description" content="Cómo conectar Nize con Claude y ChatGPT: requisitos, qué puede hacer el conector, seguridad, límites y ayuda." />
+  <meta name="twitter:image" content="https://automanize.com/assets/images/automanize-og-image.png" />
+    <link rel="stylesheet" href="assets/css/automanize-theme.css" />
+    <link rel="stylesheet" href="assets/css/automanize-dock.css?v=20261215" />
+    <script src="assets/js/automanize-ui.js?v=20260830" defer></script>
+
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-SQ2QT5PJTL"></script>
+  <script src="/assets/js/cookie-consent.js?v=10" defer></script>
+</head>
+<body class="bg-[#fcfcfb] text-[#181811]">
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5DJNV3QB"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<main class="mx-auto max-w-[900px] px-4 py-10 md:px-8 md:py-14">
+    <h1 class="text-3xl font-black md:text-4xl">Conector de Nize para Claude y ChatGPT</h1>
+    <p class="mt-3 text-sm text-[#6b6b5f]">Última actualización: 16 de diciembre de 2026</p>
+    <p class="mt-3 max-w-[70ch] text-base leading-7 text-[#4c4c43]">
+      El conector de Nize permite gestionar el CRM inmobiliario de Nize conversando con Claude o ChatGPT:
+      consultar inmuebles, inquilinos, cobros y gastos, registrar cambios, subir contratos, facturas y fotos,
+      y preparar y enviar contratos. Funciona con el protocolo MCP y cada usuario entra con su propia cuenta de Nize.
+    </p>
+
+    <h2 class="mt-10 text-xl font-bold md:text-2xl" id="requisitos">Requisitos</h2>
+    <ul class="mt-3 max-w-[70ch] list-disc space-y-2 pl-6 text-base leading-7 text-[#4c4c43]">
+      <li>Una cuenta de Nize activa (usuario de una empresa cliente de Nize).</li>
+      <li>Que un administrador de la empresa active la integración en Nize → Ajustes → <strong>ChatGPT y Claude</strong>.</li>
+      <li>Una cuenta de Claude o de ChatGPT que permita usar conectores.</li>
+    </ul>
+
+    <h2 class="mt-10 text-xl font-bold md:text-2xl" id="conectar">Cómo conectarlo</h2>
+    <p class="mt-3 max-w-[70ch] text-base leading-7 text-[#4c4c43]"><strong>Claude</strong> (claude.ai, escritorio o móvil):</p>
+    <ol class="mt-3 max-w-[70ch] list-decimal space-y-2 pl-6 text-base leading-7 text-[#4c4c43]">
+      <li>Abre Ajustes → Conectores y busca <strong>Nize</strong> en el directorio. Si no aparece, pulsa «Añadir conector personalizado» y escribe la dirección <code class="rounded bg-[#efefe9] px-1.5 py-0.5 text-sm">https://mcp.automanize.com/mcp</code>.</li>
+      <li>Pulsa «Conectar», inicia sesión con tu usuario de Nize y autoriza el acceso.</li>
+      <li>En una conversación, activa el conector de Nize desde el menú de herramientas.</li>
+    </ol>
+    <p class="mt-3 max-w-[70ch] text-base leading-7 text-[#4c4c43]">En planes Team o Enterprise, el propietario de la organización puede añadir el conector para todos sus miembros; cada persona inicia sesión con su propia cuenta de Nize.</p>
+    <p class="mt-3 max-w-[70ch] text-base leading-7 text-[#4c4c43]"><strong>ChatGPT</strong>: en Ajustes → Aplicaciones y conectores, añade un conector con la dirección <code class="rounded bg-[#efefe9] px-1.5 py-0.5 text-sm">https://mcp.automanize.com/mcp</code> e inicia sesión con tu usuario de Nize.</p>
+
+    <h2 class="mt-10 text-xl font-bold md:text-2xl" id="funciones">Qué puede hacer</h2>
+    <ul class="mt-3 max-w-[70ch] list-disc space-y-2 pl-6 text-base leading-7 text-[#4c4c43]">
+      <li><strong>Consultar</strong> cualquier apartado del CRM al que tengas acceso: inmuebles, habitaciones, propietarios, inquilinos, cobros, gastos, contratos, interesados, incidencias, calendario y equipo, con filtros y paginación.</li>
+      <li><strong>Crear, modificar y borrar</strong> registros, de uno en uno o hasta 100 a la vez.</li>
+      <li><strong>Documentos</strong>: listar y leer documentos de las carpetas de Drive de la empresa, subir archivos a la carpeta de una ficha y crear enlaces de subida para enviar desde el navegador hasta 30 archivos de 25 MB.</li>
+      <li><strong>Facturas de gasto</strong>: guardar la factura en Gastos/&lt;año&gt; y registrar el gasto con su proveedor.</li>
+      <li><strong>Contratos</strong>: generar el documento de alquiler, adjuntar el PDF firmado, importar contratos de propietario y de servicios, crear una nueva versión, rescindir y enviar a firmar por correo.</li>
+    </ul>
+
+    <h2 class="mt-10 text-xl font-bold md:text-2xl" id="ejemplos">Ejemplos de peticiones</h2>
+    <ul class="mt-3 max-w-[70ch] list-disc space-y-2 pl-6 text-base leading-7 text-[#4c4c43]">
+      <li>«¿Qué cobros tengo pendientes este mes?»</li>
+      <li>«Lista los contratos vigentes que vencen antes de marzo.»</li>
+      <li>«Sube esta factura de luz al piso de la calle Mayor.»</li>
+      <li>«Dame un enlace para subir las fotos de la habitación 3.»</li>
+      <li>«Adjunta este PDF firmado al contrato C-0021 y márcalo como completado.»</li>
+    </ul>
+
+    <h2 class="mt-10 text-xl font-bold md:text-2xl" id="seguridad">Seguridad y confirmaciones</h2>
+    <ul class="mt-3 max-w-[70ch] list-disc space-y-2 pl-6 text-base leading-7 text-[#4c4c43]">
+      <li>El acceso se autoriza con OAuth 2.0 y se puede revocar en cualquier momento desde Nize o desde Claude o ChatGPT.</li>
+      <li>Cada usuario solo ve y modifica datos de su propia empresa, con su rol, su cartera de inmuebles y sus permisos por módulos, igual que en el CRM.</li>
+      <li>Todo cambio tiene dos pasos: el asistente muestra una vista previa con el antes y el después, y solo se aplica si el usuario lo confirma. Si el registro cambia entre la vista previa y la confirmación, no se aplica nada.</li>
+      <li>Las credenciales y los tokens nunca se entregan al asistente; los DNI, NIE e IBAN se devuelven ocultos.</li>
+      <li>Cada operación queda en un registro de auditoría con usuario, empresa, herramienta, resultado y fecha, sin el contenido de la conversación.</li>
+    </ul>
+
+    <h2 class="mt-10 text-xl font-bold md:text-2xl" id="limites">Límites</h2>
+    <ul class="mt-3 max-w-[70ch] list-disc space-y-2 pl-6 text-base leading-7 text-[#4c4c43]">
+      <li>60 operaciones por minuto y usuario.</li>
+      <li>Archivos de hasta 25 MB; enlaces de subida válidos 60 minutos y de hasta 30 archivos.</li>
+      <li>Las consultas devuelven páginas de resultados; el asistente pide las siguientes cuando hacen falta.</li>
+    </ul>
+
+    <h2 class="mt-10 text-xl font-bold md:text-2xl" id="desconectar">Desconectar</h2>
+    <p class="mt-3 max-w-[70ch] text-base leading-7 text-[#4c4c43]">Quita el conector en Ajustes → Conectores de Claude (o en ChatGPT), o pide al administrador que desactive «ChatGPT y Claude» en los ajustes de Nize, lo que corta el acceso de toda la empresa.</p>
+
+    <h2 class="mt-10 text-xl font-bold md:text-2xl" id="privacidad">Privacidad</h2>
+    <p class="mt-3 max-w-[70ch] text-base leading-7 text-[#4c4c43]">El tratamiento de datos del conector se describe en el apartado «Conector de Nize para ChatGPT y Claude» de la <a class="underline" href="nize-privacy.html">política de privacidad</a>.</p>
+
+    <h2 class="mt-10 text-xl font-bold md:text-2xl" id="soporte">Soporte</h2>
+    <p class="mt-3 max-w-[70ch] text-base leading-7 text-[#4c4c43]">Escríbenos a <a class="underline" href="mailto:automanize@gmail.com">automanize@gmail.com</a> o llama al +34 644 54 48 23.</p>
+
+    <h2 class="mt-10 text-xl font-bold md:text-2xl" id="english" lang="en">English summary</h2>
+    <p class="mt-3 max-w-[70ch] text-base leading-7 text-[#4c4c43]" lang="en">
+      The Nize connector lets users of Nize, a property-management CRM, work with their company data from Claude or ChatGPT:
+      search properties, tenants, payments and expenses, make changes, upload contracts, invoices and photos, and prepare and send contracts.
+      Users sign in with their own Nize account through OAuth 2.0, and a company administrator must enable the integration in Nize settings.
+      Every change shows a preview and is applied only after the user confirms it. Access is limited to the user's own company and permissions.
+      Server URL: <code class="rounded bg-[#efefe9] px-1.5 py-0.5 text-sm">https://mcp.automanize.com/mcp</code>. Support: automanize@gmail.com.
+    </p>
+  </main>
+    <footer class="site-footer">
+        <div class="footer-top">
+            <div class="footer-brand">
+                <a class="footer-brand-link" href="index.html" aria-label="Ir al inicio">
+                    <img src="assets/images/Automanize%20(4).png" alt="Automanize Logo" loading="lazy" />
+                    <h3>Automanize</h3>
+                </a>
+                <p>Empoderando a propietarios e inmobiliarias con automatización inteligente.</p>
+            </div>
+
+            <div class="footer-nav">
+                <span class="footer-nav-titulo">Navegación</span>
+                <a href="index.html">Inicio</a>
+                <a href="our-services.html">Servicios</a>
+                <a href="casos-exito.html">Casos de éxito</a>
+                <a href="sobre-nosotros.html">Sobre nosotros</a>
+                <a href="que-es-nize.html">¿Qué es Nize?</a>
+                <a href="contactus.html">Contacto</a>
+            </div>
+
+            <div class="footer-contacto">
+                <a href="mailto:automanize@gmail.com">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>
+                    automanize@gmail.com
+                </a>
+                <a href="tel:+34644544823">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .3 1.9.6 2.8a2 2 0 0 1-.4 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.5 2.8.6a2 2 0 0 1 1.8 2.1z" /></svg>
+                    +34 644 54 48 23
+                </a>
+            </div>
+        </div>
+
+        <div class="footer-legal">
+            <p>© 2026 Automanize. Todos los derechos reservados.</p>
+            <div class="footer-legal-links">
+                <a href="aviso-legal.html">Aviso legal</a>
+                <a href="nize-privacy.html">Privacidad</a>
+                <a href="cookies.html">Cookies</a>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
