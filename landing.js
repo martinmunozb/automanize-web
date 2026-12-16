@@ -33,7 +33,7 @@
     try { localStorage.setItem('nize-landing-session', sessionId); } catch (e) {}
   }
   const logEvento = (evento, pantalla, meta) => {
-    fetch(`${SUPABASE_URL}/rest/v1/landing_eventos`, {
+    window.nizeFetchDatos(`${SUPABASE_URL}/rest/v1/landing_eventos`, {
       method: 'POST',
       keepalive: true,
       headers: {
