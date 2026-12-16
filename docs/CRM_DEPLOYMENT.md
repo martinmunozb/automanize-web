@@ -445,3 +445,12 @@ suyo el CRM no las sustituye y avisa de que Automanize copiará sus documentos
 (`scripts/restaurar-produccion.sh`), que añade `/webhook/crm-api/superadmin/drive-migracion`.
 Comprobación en el VPS: `sudo docker inspect automanize-backend --format '{{.Config.Image}}'`
 → `automanize-backend:crm-drive-20261215`.
+
+## crm-avisos-20261216
+
+Rama `release/crm-avisos-20261216`, app `deploy/crm-api-resto-20261215` (`c5c0f46`):
+`crm-drive-20261215-b` más `a93be86` de `main`. Los contratos de servicio ya no se
+vuelven a pedir en cada cambio de pestaña (solo al salir de Renovaciones) y los
+avisos de vencimiento ya enviados no se reinsertan en cada carga. Era el ruido que
+disparaba el aviso «Consulta de muchos recursos distintos» del monitor de seguridad.
+No depende del backend.
