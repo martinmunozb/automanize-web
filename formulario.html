@@ -1065,12 +1065,15 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ token: formToken, tenant_id: S.tenantId, telefono: S.telefono, cliente_id: clienteId }),
-        }).then(r => {
+        }).then(async r => {
           if (!r.ok) console.error('Aviso al tenant fallido:', r.status, r.statusText);
+          // avisoGestor === false: ha llegado, pero el WhatsApp no ha salido (bot apagado…).
+          const datos = r.ok ? await r.json().catch(() => null) : null;
+          const sinAviso = datos?.avisoGestor === false;
           return sbRpc('registrar_estado_webhook_formulario', {
             p_form_token: formToken,
-            p_status: r.ok ? 'enviado' : 'error',
-            p_error: r.ok ? null : `HTTP ${r.status} ${r.statusText}`,
+            p_status: !r.ok ? 'error' : sinAviso ? 'pendiente' : 'enviado',
+            p_error: !r.ok ? `HTTP ${r.status} ${r.statusText}` : sinAviso ? datos.motivo || null : null,
           });
         }).catch(err => {
           console.error('Aviso al tenant fallido:', err);
