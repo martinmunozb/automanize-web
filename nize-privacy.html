@@ -135,14 +135,18 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </section>
 
     <section class="mt-8 space-y-4">
-      <h2 class="text-2xl font-bold">5. Google Calendar y Google Tasks</h2>
+      <h2 class="text-2xl font-bold">5. Servicios de Google (Calendar, Tasks, Drive y Gmail)</h2>
       <ul class="list-disc space-y-1 pl-6">
         <li>El usuario puede conectar voluntariamente su cuenta de Google Calendar y Google Tasks.</li>
         <li>Cuando la integracion de Calendar esta activa, podemos leer, crear y actualizar eventos de calendario, incluyendo nombre, fecha, hora y descripcion, para gestionar visitas a inmuebles, citas con inquilinos y recordatorios de pago dentro de la funcionalidad contratada.</li>
         <li>Cuando la integracion de Tasks esta activa, podemos leer, crear, editar y organizar tareas y listas de tareas para gestionar seguimientos de mantenimiento y tareas administrativas relacionadas con la gestion de propiedades.</li>
         <li>No utilizamos los datos de Google Calendar ni de Google Tasks para publicidad ni para perfilado comercial.</li>
         <li>Solo conservamos los tokens de acceso necesarios para mantener las conexiones activas mientras el usuario no las revoque.</li>
-        <li>El usuario puede desconectar Google Calendar y Google Tasks desde la aplicacion o desde <a class="underline" href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">https://myaccount.google.com/permissions</a>.</li>
+        <li><strong>Gmail (Facturas de Gmail)</strong>: un administrador de la empresa puede conectar voluntariamente la cuenta de Gmail de la empresa desde Finanzas &rarr; Facturas de Gmail, con permiso de solo lectura (<code>gmail.readonly</code>). Nize revisa periodicamente los correos recibidos desde la fecha de conexion (nunca los enviados, borradores, spam ni papelera), lee los adjuntos en PDF o imagen y el texto de los correos que contienen facturas, extrae importe, fecha, proveedor y direccion de suministro, guarda la factura en el Google Drive de la propia empresa y propone el gasto para que el usuario lo revise. Con la misma conexion, si la empresa lo activa, Nize lee los avisos de interesados que envia el portal Idealista para poder responderles.</li>
+        <li>Nize nunca envia, modifica ni borra correos con este permiso. De cada documento conservamos el archivo en el Drive de la empresa, los datos extraidos de la factura, el asunto, el remitente y la fecha del correo; no guardamos el resto del buzon. Para extraer los datos, el contenido de la factura se envia a OpenAI a traves de su API, que no usa esos datos para entrenar sus modelos.</li>
+        <li>Los datos obtenidos de Gmail se usan solo para prestar esta funcion visible para el usuario. No se usan para publicidad, no se venden, no se ceden a terceros salvo los proveedores necesarios para prestar la funcion, no se usan para entrenar ni mejorar modelos de inteligencia artificial generales y ninguna persona los lee salvo con permiso expreso del usuario, por seguridad o por obligacion legal. El token de acceso se guarda cifrado.</li>
+        <li><strong>Google Drive</strong>: cada empresa conecta su propio Google Drive (permiso <code>drive.file</code>, limitado a los archivos que crea Nize) para guardar contratos, facturas y fotografias.</li>
+        <li>El usuario puede desconectar Google Calendar, Google Tasks, Google Drive y Gmail desde la aplicacion o desde <a class="underline" href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">https://myaccount.google.com/permissions</a>.</li>
         <li>El uso y la transferencia a Nize de cualquier informacion recibida de las APIs de Google cumplira con la <a class="underline" href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer">Google API Services User Data Policy</a>, incluyendo los requisitos de Limited Use.</li>
       </ul>
     </section>
