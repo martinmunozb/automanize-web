@@ -1,5 +1,30 @@
 # CRM releases
 
+## Notificaciones vistas al cerrar el panel — 16 diciembre 2026
+`crm-notificaciones-al-cerrar-20261216`, fuente app `a9ba9e6` (= `dc1c12f` de
+`crm-solicitudes-standby-20261216b` + el cambio). Las notificaciones no leídas ya
+no se marcan al abrir la campana: se marcan al cerrar el panel, salvo las que se
+hayan vuelto a marcar como «no vista» en esa apertura. 124 archivos verificados en
+el VPS. Backup modo 600: `/var/backups/automanize/notificaciones-al-cerrar-20261216/entries-before.tar.gz`.
+Sin instalador nuevo.
+
+## Standby que avisa y vista del formulario final — 16 diciembre 2026
+
+`crm-solicitudes-standby-20261216b`, fuente app `dc1c12f`, sobre `crm-interesados-solicitudes-20261216`.
+Cambian las entradas del CRM y `formulario.html` (guarda `pendiente` con el motivo cuando el
+backend dice que el WhatsApp al gestor no ha salido). Requiere antes la migración
+`sql_formulario_aviso_pendiente.sql` (app) y el backend con `POST /solicitudes/:id/standby` (#124).
+Backup: `/var/backups/automanize/crm-solicitudes-standby-20261216/antes.tgz`.
+
+## Solicitudes de interesados y formularios que se suman — 16 diciembre 2026
+
+`crm-interesados-solicitudes-20261216`, fuente app `3a22a0e`, sobre `crm-mcp-todas-20261216`.
+Cambian las entradas del CRM y `formulario.html` (preguntas condicionales, formularios
+que se suman y tipo «contratos»). Requiere antes la migración
+`sql_formulario_condicional.sql` (app) y el backend con `get_formulario_anadidos`
+(#124). `assets/version.json` no lleva hash: hay que sobrescribirlo siempre.
+Backup: `/var/backups/automanize/crm-interesados-solicitudes-20261216/antes.tgz`.
+
 ## Shared rooms: one occupant leaves without a new contract, and Undo — 2026-11-18
 
 Release `crm-baja-ocupante-20261118`, source `2ea37fcb223b91de39117c8af559d7f6dcf1b60c`
@@ -72,6 +97,47 @@ Contacto con el gestor: the WhatsApp channel chooses between sending the phone
 number or pausing automatic replies for 24 h (`tenants.contacto_gestor_modo`).
 Requires backend `sql/027_contacto_gestor_pausa.sql` (applied 2026-11-16) and
 backend#87 (deployed). No other UI text changes versus the previous release.
+
+## Formulario de interesados por tipo de alojamiento — 15/12/2026
+
+Release `crm-formulario-tipo-20261215`, fuente automanize-app `dc480b4`
+(rama `deploy/crm-formulario-tipo-20261215`): la versión activa `2778b88`
+(`crm-sidebar-movil-20261215`) más un único cambio, el mismo que está en `main`
+como `3514dc0`. En Preguntas del formulario → Formulario de piso aparece el nivel
+"Por tipo de alojamiento". Orden: habitación → su piso → tipo → propietario →
+todos los pisos → general.
+
+Requiere `inmuebles/sql_formulario_variante_tipo.sql`, aplicado en producción el
+15/12/2026. Ese día también se creó el formulario de GoRoom para "Estudio con
+cocina y baño" (`sql_goroom_formulario_preguntas.sql`). Las pruebas previas de
+`build:web` pasan.
+
+## Barra lateral Polaris en móvil — 15/12/2026
+
+Release `crm-sidebar-movil-20261215`, fuente automanize-app `2778b88`
+(rama `deploy/crm-sidebar-movil-20261215`): es la versión activa
+`b7a1ef6` (`crm-idealista-ayc-20261215`, rama `feat/idealista-ayc-gmail`) más
+un único cambio de CSS. En móvil, la barra lateral negra de Polaris
+(`position: relative`) pesaba más que el cajón móvil (`position: fixed`).
+Cerrada, seguía ocupando su ancho y el CRM quedaba en ~100px a la derecha.
+Ahora queda fuera del flujo en todos los apartados, como ya pasaba en
+Disponibilidad. El mismo arreglo sobre `main` del CRM está en
+Automanize/automanize-app#170.
+
+Comprobado con `dev:polaris-crm` (datos sintéticos) a 320/390/768/1280px:
+contenido a ancho completo; el cajón se abre superpuesto y se cierra al tocar
+fuera o al navegar; escritorio sin cambios. `build:web` y sus pruebas previas
+pasan, y `check-crm-release.mjs` verifica 126 archivos.
+
+Publicación en el VPS: primero 79 recursos nuevos y después `assets/version.json`,
+`renderer-web.html`, `index.html` y `release.json`. Copia previa de esos cuatro
+en `/var/backups/automanize/crm-sidebar-movil-20261215-124440.tar.gz`. Los
+2749 archivos de `app/` coinciden con esta rama. Los recursos del manifiesto
+coinciden en público; los HTML difieren solo por el script de Cloudflare.
+
+La release anterior `crm-idealista-ayc-20261215` no estaba commiteada en la
+web. Esta rama parte de `main` (`crm-realtime-20261215`) y conserva los
+recursos anteriores.
 
 ## Visual people directory published — 2026-11-16
 
@@ -310,3 +376,116 @@ Release `crm-forma-pago-20261116`, source automanize-app branch
 field). Cobros → expanded payment → Contexto shows "Forma de pago": Efectivo when
 `pagos.es_efectivo`, otherwise "No efectivo" once collected. Separate from the AI
 verdict. No data, route or permission changes.
+
+## API del CRM: carga central y cobros por el backend — 15/12/2026
+
+Release `crm-api-pagos-20261215`, fuente automanize-app `cbd93c8`
+(rama `deploy/crm-api-pagos-20261215`): la versión activa `dc480b4`
+(`crm-formulario-tipo-20261215`) más un único cambio, el mismo que está en `main`
+como `91b6592`. El CRM deja de consultar Supabase directamente para la carga
+central y para la tabla `pagos`: usa `https://backend.automanize.com/webhook/crm-api`
+con el JWT del usuario (RLS intacta). Sin cambios de interfaz.
+
+**Requiere el backend con `/webhook/crm-api` desplegado antes** (automanize-backend
+`d8a4a4b`, `docs/crm-api.md`); sin él el CRM no carga datos. Comprobación:
+`curl -s -o /dev/null -w '%{http_code}' https://backend.automanize.com/webhook/crm-api/yo`
+→ `401`. Las pruebas previas de `build:web` pasan.
+
+## API del CRM: inquilinos, ocupantes y alertas por el backend — 15/12/2026
+
+Release `crm-api-inquilinos-20261215`, fuente automanize-app `95aebb8`
+(rama `deploy/crm-api-inquilinos-20261215`): la versión activa `cbd93c8`
+(`crm-api-pagos-20261215`) más un único cambio, el mismo que está en `main`
+como `54ce8c9`. Las tablas `inquilinos`, `inquilinos_clientes` e
+`inquilino_alertas` dejan de consultarse directamente en todo el CRM y pasan por
+los recursos de `/webhook/crm-api`. Sin cambios de interfaz.
+
+**Requiere el backend `5044ab6` desplegado antes** (`src/crmApi` actualizado).
+Comprobación: `GET https://backend.automanize.com/webhook/crm-api/inquilinos`
+sin sesión → `401`. Las pruebas previas de `build:web` pasan.
+
+## API del CRM: inmuebles, habitaciones y propietarios por el backend — 15/12/2026
+
+Release `crm-api-inmuebles-20261215`, fuente automanize-app `7231608`
+(rama `deploy/crm-api-inmuebles-20261215`): la versión activa `95aebb8`
+(`crm-api-inquilinos-20261215`) más un único cambio, el mismo que está en `main`
+como `7148467`. `pisos`, `habitaciones`, `propietarios` y
+`relaciones_inmueble_propietario` dejan de consultarse directamente en todo el
+CRM. Además, las altas hechas con `insertWithTenant` (Importar: cobros,
+inquilinos, ocupantes y unidades) y el Deshacer de Cobros e Inquilinos pasan
+por la API. Sin cambios de interfaz.
+
+**Requiere el backend `1cea088` desplegado antes** (`src/crmApi` actualizado).
+Comprobación: `GET https://backend.automanize.com/webhook/crm-api/pisos` sin
+sesión → `401`. Las pruebas previas de `build:web` pasan.
+
+## API del CRM: resto del CRM y Seendy por el backend — 15/12/2026
+
+Release `crm-api-resto-20261215`, fuente automanize-app `e7d933f`
+(rama `deploy/crm-api-resto-20261215`): la versión activa `7231608`
+(`crm-api-inmuebles-20261215`) más cuatro cambios, los mismos que están en `main`
+como `75bf777`, `ed6c7a7`, `d653496` y `704ccad`. Gastos, contratos, facturación, calendario, incidencias,
+clientes, captación, perfiles, notificaciones, superadministración (incluidas
+las altas de agencias) y Seendy dejan de consultar Supabase directamente: el CRM
+ya no hace ninguna consulta directa a tablas ni funciones. Siguen directos el
+inicio de sesión, Storage, Realtime y las funciones Edge. Arregla también la
+carpeta de Drive del inquilino (`callDriveApi` sin importar) y la lista de
+pisos enviados. Sin cambios de interfaz.
+
+**Requiere el backend `1bbc827` desplegado antes** (`src/crmApi` actualizado).
+Comprobación: `GET https://backend.automanize.com/webhook/crm-api/publico/v1/tenants`
+sin sesión → `404` (con el backend anterior da `401`). Las pruebas previas de `build:web` pasan.
+
+**Páginas públicas (misma release).** `formulario`, `pago`, `gastos-revision`,
+`seleccionar`, `usar-demo`, `reservas`, `alta-agencia`, `panel-interno` y la
+analítica de `nize.html` (`landing.js`) dejan de llamar a PostgREST de Supabase:
+pasan por `https://backend.automanize.com/webhook/crm-api/publico/v1/`, que solo
+deja usar las tablas y funciones de su lista (backend `src/crmApi/publico.js`).
+Como en el servidor hay páginas con cambios que no están en git, no se sustituyen:
+se trae `assets/js/nize-datos-publicos-v1.js` y
+`scripts/instalar-datos-publicos.mjs`, y el instalador retoca cada página en su
+sitio (copia previa `<página>.antes-datos-publicos`; `--revertir` las restaura).
+Requiere el backend con `/publico` desplegado antes:
+`curl -s -o /dev/null -w '%{http_code}' https://backend.automanize.com/webhook/crm-api/publico/v1/tenants`
+→ `404` (ruta montada; la tabla no está en la lista).
+
+## crm-drive-20261215
+
+Rama `release/crm-drive-20261215`, app `deploy/crm-api-resto-20261215` (`3b5e934`):
+la release activa (`crm-api-resto-20261215`) más `0d3a6c9` de `main`. Los fallos de
+Google Drive que el CRM comunica al monitor conservan su código real (404, 403,
+429…) en vez de quedar todos como «La operación no pudo completarse», y el aviso
+de operación lenta ya no puede llegar después del éxito y dejarla «sin confirmar».
+Sin cambios de interfaz. No depende de ningún cambio del backend.
+
+## crm-drive-20261215-b
+
+Rama `release/crm-drive-20261215-b`, app `deploy/crm-api-resto-20261215` (`c8beb31`):
+`crm-drive-20261215` más `37c8fe5` y `f44f981` de `main`. Desaparece el modo antiguo
+de Drive (Apps Script y Drive de Automanize): toda empresa usa su propio Google Drive
+conectado. Si una empresa tiene carpetas en el Drive de Automanize, al conectar el
+suyo el CRM no las sustituye y avisa de que Automanize copiará sus documentos
+(Superadmin → Drive → «Copiar documentos»). Electron deja de exponer `/api/drive`.
+**Requiere el backend de `fix/drive-fiable-20261215` desplegado antes**
+(`scripts/restaurar-produccion.sh`), que añade `/webhook/crm-api/superadmin/drive-migracion`.
+Comprobación en el VPS: `sudo docker inspect automanize-backend --format '{{.Config.Image}}'`
+→ `automanize-backend:crm-drive-20261215`.
+
+## crm-avisos-20261216
+
+Rama `release/crm-avisos-20261216`, app `deploy/crm-api-resto-20261215` (`c5c0f46`):
+`crm-drive-20261215-b` más `a93be86` de `main`. Los contratos de servicio ya no se
+vuelven a pedir en cada cambio de pestaña (solo al salir de Renovaciones) y los
+avisos de vencimiento ya enviados no se reinsertan en cada carga. Era el ruido que
+disparaba el aviso «Consulta de muchos recursos distintos» del monitor de seguridad.
+No depende del backend.
+
+## crm-realtime-20261216
+
+Rama `release/crm-realtime-20261216`, app `deploy/crm-api-resto-20261215` (`20ed761`):
+`crm-avisos-20261216` más `105062c` de `main`. Lo que llega del MCP, el móvil, el
+formulario público o el backend aparece sin recargar: contratos de servicio,
+justificantes de un cobro, alertas de inquilinos y pisos enviados a un interesado
+escuchan Realtime (publicación ampliada con la migración
+`realtime_tablas_externas_20261216`, ya aplicada). Gmail gastos y avisos de Idealista
+se refrescan cada minuto con el panel visible. No depende del backend.
