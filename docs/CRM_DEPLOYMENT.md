@@ -1,5 +1,16 @@
 # CRM releases
 
+## Firma del inquilino con IgniSign — 16 diciembre 2026
+
+`crm-firma-ignisign-20261216`, fuente app `fa76217` (= `5538150` de
+`chore/crm-inventario-fotos-20261216` + el cambio), sobre `crm-inventario-fotos-20261216b`.
+En Contratos, «Firmar inquilino» abre la firma de IgniSign en el dispositivo del gestor y
+«Enviar para firmar» manda un enlace por WhatsApp o correo (o lo deja para copiar). Solo se
+activa cuando el backend responde `ignisign: true` en `GET /webhook/crm-api/firma/config`;
+mientras no tenga las claves, sigue el flujo anterior (Gmail y firma dibujada). Requiere en
+el VPS la página `firmar.html` (rama `feat/firma-ignisign-20261216`), la tabla
+`firma_sesiones` y el backend con `src/crmApi/firma.js`.
+
 ## Notificaciones vistas al cerrar el panel — 16 diciembre 2026
 `crm-notificaciones-al-cerrar-20261216`, fuente app `a9ba9e6` (= `dc1c12f` de
 `crm-solicitudes-standby-20261216b` + el cambio). Las notificaciones no leídas ya
