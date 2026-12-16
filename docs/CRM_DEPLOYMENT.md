@@ -1,5 +1,14 @@
 # CRM releases
 
+## Solicitudes de interesados y formularios que se suman — 16 diciembre 2026
+
+`crm-interesados-solicitudes-20261216`, fuente app `3a22a0e`, sobre `crm-mcp-todas-20261216`.
+Cambian las entradas del CRM y `formulario.html` (preguntas condicionales, formularios
+que se suman y tipo «contratos»). Requiere antes la migración
+`sql_formulario_condicional.sql` (app) y el backend con `get_formulario_anadidos`
+(#124). `assets/version.json` no lleva hash: hay que sobrescribirlo siempre.
+Backup: `/var/backups/automanize/crm-interesados-solicitudes-20261216/antes.tgz`.
+
 ## Shared rooms: one occupant leaves without a new contract, and Undo — 2026-11-18
 
 Release `crm-baja-ocupante-20261118`, source `2ea37fcb223b91de39117c8af559d7f6dcf1b60c`
