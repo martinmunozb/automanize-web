@@ -1,5 +1,14 @@
 # CRM releases
 
+## Ayuda en cada interruptor e invitaciones de Idealista — 17 diciembre 2026
+
+`crm-interruptores-20261217b`, fuente app `e022f42`, encima de `crm-interruptores-20261217`.
+Cada interruptor de Automatizaciones (general, Cobros, Incidencias, Interesados) tiene un
+desplegable «¿Qué se activa y qué se desactiva?». Nueva tarjeta «Invitaciones de Idealista»
+con el interruptor que ya existía (`/webhook/gmail-gastos/respuesta-idealista`); solo aparece
+donde el backend lo permite (GoRoom y AYC). Requiere el worker de Idealista
+`automanize-idealista:interruptores-20261217b`, que ya respeta `automatizaciones_apagadas`.
+
 ## Interruptores de automatizaciones y recordatorios de mañana — 17 diciembre 2026
 
 `crm-interruptores-20261217`, fuente app `417f940` (rama `feat/interruptores-automatizaciones-20261217`,
