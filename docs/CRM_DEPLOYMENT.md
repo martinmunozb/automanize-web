@@ -1,5 +1,13 @@
 # CRM releases
 
+## Vídeo del recordatorio de pago en Ayuda — 17 diciembre 2026
+
+`crm-ayuda-video-20261217`, fuente app `abeea9f` (rama `deploy/crm-ayuda-video-20261217` =
+`e022f42` + el cambio, que también está en main como `1dd89d0`), encima de
+`crm-interruptores-20261217b`. Ayuda tiene una sección «Vídeos» con el tutorial del
+recordatorio de pago automático (1:18, 7,4 MB, se carga solo al pulsar play). Sale en «Todo»,
+en la categoría Cobros y en la búsqueda. Sin cambios de datos, rutas ni backend.
+
 ## Ayuda en cada interruptor e invitaciones de Idealista — 17 diciembre 2026
 
 `crm-interruptores-20261217b`, fuente app `e022f42`, encima de `crm-interruptores-20261217`.
