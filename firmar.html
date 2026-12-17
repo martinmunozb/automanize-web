@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport" />
+    <!-- El enlace es personal (el token va en el #, que el navegador no envía a nadie). -->
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://backend.automanize.com; frame-src https://sign.ignisign.io; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" />
+    <title>Firmar contrato — Nize</title>
+    <link rel="icon" type="image/x-icon" href="assets/images/favicon.ico" />
+    <link href="https://fonts.googleapis.com/css2?family=Spline+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+        * { box-sizing: border-box; font-family: "Spline Sans", system-ui, sans-serif; }
+        body { margin: 0; background: #f6f6f4; color: #14171C; }
+        .fs-wrap { max-width: 920px; margin: 0 auto; padding: 14px 12px calc(20px + env(safe-area-inset-bottom)); }
+        .fs-head { padding: 4px 2px 12px; }
+        .fs-head h1 { font-size: 1.05rem; font-weight: 800; margin: 0; }
+        .fs-head p { margin: 3px 0 0; font-size: .8rem; color: #6b6b62; }
+        .fs-card { background: #fff; border: 1px solid rgba(0,0,0,.08); border-radius: 14px; padding: 18px; box-shadow: 0 1px 3px rgba(0,0,0,.04); }
+        .fs-frame { width: 100%; height: max(620px, calc(100vh - 150px)); border: 0; border-radius: 12px; background: #fff; display: block; }
+        .fs-msg { text-align: center; padding: 34px 14px; }
+        .fs-msg h2 { font-size: 1.05rem; margin: 10px 0 6px; }
+        .fs-msg p { margin: 0; color: #55554e; font-size: .9rem; line-height: 1.5; }
+        .fs-icon { font-size: 2rem; }
+        .fs-foot { margin-top: 10px; font-size: .72rem; color: #8a8a80; text-align: center; line-height: 1.5; }
+        .fs-spin { width: 28px; height: 28px; border-radius: 50%; border: 3px solid rgba(0,0,0,.1); border-top-color: #FFAB00; margin: 0 auto; animation: fs-g 0.9s linear infinite; }
+        @keyframes fs-g { to { transform: rotate(360deg); } }
+        [hidden] { display: none !important; }
+    </style>
+</head>
+
+<body>
+    <main class="fs-wrap">
+        <header class="fs-head">
+            <h1 id="fs-titulo">Firmar contrato</h1>
+            <p id="fs-sub">Firma electrónica segura</p>
+        </header>
+
+        <section class="fs-card" id="fs-estado" aria-live="polite">
+            <div class="fs-msg">
+                <div class="fs-spin" aria-hidden="true"></div>
+                <h2>Cargando el contrato…</h2>
+            </div>
+        </section>
+
+        <section id="fs-firma" hidden>
+            <div id="fs-contenedor"></div>
+        </section>
+
+        <p class="fs-foot">Firma electrónica realizada con IgniSign conforme al reglamento europeo eIDAS. Al terminar se genera un PDF sellado con un registro de la firma (fecha, hora y datos técnicos del dispositivo).</p>
+    </main>
+
+    <script>
+        (function () {
+            var API = 'https://backend.automanize.com/webhook/crm-api/firma-publica/sesion/';
+            var ORIGEN_FIRMA = 'https://sign.ignisign.io';
+            var estado = document.getElementById('fs-estado');
+            var zonaFirma = document.getElementById('fs-firma');
+
+            function mensaje(icono, titulo, texto) {
+                estado.hidden = false;
+                zonaFirma.hidden = true;
+                estado.innerHTML = '';
+                var caja = document.createElement('div');
+                caja.className = 'fs-msg';
+                var i = document.createElement('div'); i.className = 'fs-icon'; i.textContent = icono;
+                var h = document.createElement('h2'); h.textContent = titulo;
+                var p = document.createElement('p'); p.textContent = texto;
+                caja.appendChild(i); caja.appendChild(h); caja.appendChild(p);
+                estado.appendChild(caja);
+            }
+
+            var token = (location.hash || '').replace(/^#/, '');
+            if (!/^[A-Za-z0-9_-]{30,80}$/.test(token)) {
+                mensaje('🔗', 'Enlace incompleto', 'Abre el enlace completo que te ha enviado la inmobiliaria.');
+                return;
+            }
+
+            var intentos = 0;
+            function cargar() {
+            intentos += 1;
+            fetch(API + encodeURIComponent(token), { headers: { Accept: 'application/json' }, cache: 'no-store', referrerPolicy: 'no-referrer' })
+                .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+                .then(function (res) {
+                    if (!res.ok || !res.j || !res.j.ok) {
+                        mensaje('⚠️', 'Enlace no válido', (res.j && res.j.error && res.j.error.message) || 'Este enlace de firma no existe o ya no es válido. Pide uno nuevo a la inmobiliaria.');
+                        return;
+                    }
+                    var d = res.j.data || {};
+                    var numero = d.contrato && d.contrato.numero ? d.contrato.numero : '';
+                    document.getElementById('fs-titulo').textContent = 'Contrato' + (numero ? ' ' + numero : '');
+                    document.getElementById('fs-sub').textContent = d.empresa ? d.empresa + ' · firma electrónica' : 'Firma electrónica segura';
+                    if (d.estado === 'firmada') { mensaje('✅', 'Este contrato ya está firmado', 'No tienes que hacer nada más. La inmobiliaria ya tiene el contrato firmado.'); return; }
+                    if (d.estado === 'preparando') {
+                        if (intentos >= 10) { mensaje('⏳', 'La firma todavía se está preparando', 'Vuelve a abrir el enlace en un minuto.'); return; }
+                        mensaje('⏳', 'Preparando la firma…', 'Un momento, estamos preparando el contrato para que lo firmes.');
+                        setTimeout(cargar, 3000);
+                        return;
+                    }
+                    if (d.estado !== 'abierta' || !d.sesion) { mensaje('⌛', 'El enlace ha caducado', 'Pide a la inmobiliaria que te envíe un enlace nuevo para firmar.'); return; }
+                    abrirFirma(d.sesion);
+                })
+                .catch(function () { mensaje('⚠️', 'No se pudo cargar el contrato', 'Revisa tu conexión y vuelve a abrir el enlace.'); });
+            }
+            cargar();
+
+            function abrirFirma(s) {
+                var url = ORIGEN_FIRMA + '/signature-requests/' + encodeURIComponent(s.signatureRequestId)
+                    + '/signers/' + encodeURIComponent(s.signerId) + '/sign'
+                    + '?token=' + encodeURIComponent(s.signatureSessionToken)
+                    + '&signerSecret=' + encodeURIComponent(s.signerAuthSecret)
+                    + '&showTitle=false&showDescription=false&darkMode=false&forceShowDocumentInformations=true&forceLanguage=ES';
+                var iframe = document.createElement('iframe');
+                iframe.className = 'fs-frame';
+                iframe.title = 'Firma del contrato';
+                iframe.setAttribute('allow', 'publickey-credentials-get; publickey-credentials-create');
+                iframe.setAttribute('referrerpolicy', 'no-referrer');
+                iframe.src = url;
+                document.getElementById('fs-contenedor').appendChild(iframe);
+                estado.hidden = true;
+                zonaFirma.hidden = false;
+            }
+
+            window.addEventListener('message', function (ev) {
+                if (ev.origin !== ORIGEN_FIRMA || !ev.data || !ev.data.type) return;
+                var t = ev.data.type, data = ev.data.data || {};
+                if (t === 'SIGNATURE_FINALIZED') {
+                    mensaje('✅', '¡Contrato firmado!', 'Gracias. La inmobiliaria recibirá el contrato firmado en unos segundos. Ya puedes cerrar esta página.');
+                } else if (t === 'SIGNATURE_ERROR') {
+                    mensaje('⚠️', 'No se pudo completar la firma', 'Vuelve a abrir el enlace. Si sigue fallando, avisa a la inmobiliaria.');
+                } else if (t === 'OPEN_URL' && /^https:\/\//.test(String(data.url || ''))) {
+                    window.open(data.url, '_blank', 'noopener');
+                }
+            });
+        })();
+    </script>
+</body>
+
+</html>
