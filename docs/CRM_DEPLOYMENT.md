@@ -1,5 +1,17 @@
 # CRM releases
 
+## Interruptores de automatizaciones y recordatorios de mañana — 17 diciembre 2026
+
+`crm-interruptores-20261217`, fuente app `417f940` (rama `feat/interruptores-automatizaciones-20261217`,
+sobre `fa76217`), encima de `crm-firma-ignisign-20261216b`. En Automatizaciones, la
+administración enciende o apaga cada automatización contratada (Cobros, Incidencias,
+Interesados) y el interruptor general, siempre con confirmación. Al activar Cobros (o el
+general) se enseña antes a quién le saldrá el recordatorio de pago en la próxima pasada de las
+9:00, con casillas para marcarlos como pagados. La misma lista queda fija debajo. En Cobros,
+el círculo de «Resumen del inmueble» pasa a ser del mes en curso. Requiere
+`tenants.automatizaciones_apagadas` y el backend con `GET /webhook/crm-api/recordatorios/previstos`
+(imagen `automanize-backend:interruptores-20261217`).
+
 ## Firma del inquilino con IgniSign — 16 diciembre 2026
 
 `crm-firma-ignisign-20261216b`, fuente app `fa76217` (= `5538150`, la misma fuente que
