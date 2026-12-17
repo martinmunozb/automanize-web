@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+  <script src="/assets/js/nize-datos-publicos-v1.js"></script>
 <!-- Google Consent Mode: reutiliza la preferencia del sitio. -->
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);} (function(){var c=null;try{c=JSON.parse(localStorage.getItem('automanize_cookie_consent'));}catch(e){}var s=c&&c.marketing?'granted':'denied';gtag('consent','default',{ad_storage:s,ad_user_data:s,ad_personalization:s,analytics_storage:s,functionality_storage:'granted',security_storage:'granted',wait_for_update:500});})();</script>
 <!-- Google Tag Manager -->
@@ -531,7 +532,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   // Página pública: siempre como anon. Si el navegador tiene sesión de la app
   // (/app, mismo dominio), supabase-js la reutilizaría y el RLS limitaría los
   // huecos al tenant de ese usuario, no al de la URL.
-  const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { global: { fetch: window.nizeFetchDatos },
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
