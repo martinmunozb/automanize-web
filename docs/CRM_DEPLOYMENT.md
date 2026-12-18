@@ -529,3 +529,10 @@ justificantes de un cobro, alertas de inquilinos y pisos enviados a un interesad
 escuchan Realtime (publicación ampliada con la migración
 `realtime_tablas_externas_20261216`, ya aplicada). Gmail gastos y avisos de Idealista
 se refrescan cada minuto con el panel visible. No depende del backend.
+
+## crm-carga-perfil-gestor-20261218
+
+La release conserva el código de la versión `crm-igdrasil-test-demo-20261217` e
+incorpora la corrección `b60452c` para cargar los permisos de un gestor a través
+de la API del CRM. El selector usa el vínculo del perfil o el identificador de
+usuario para perfiles antiguos. No requiere otro despliegue del backend.
