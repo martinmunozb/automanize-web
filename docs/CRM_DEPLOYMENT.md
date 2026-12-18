@@ -1,5 +1,15 @@
 # CRM releases
 
+## Orden natural, Rent to Rent de piso entero y errores comprensibles — 18 diciembre 2026
+
+`crm-ayc-orden-errores-20261218`, fuente app `9464c11` (rama `chore/crm-ayc-orden-errores-20261218`
+= `b60452c` de `crm-carga-perfil-gestor-20261218` + automanize-app#178), encima de
+`crm-carga-perfil-gestor-20261218`. Inmuebles ordena por ID con orden natural («PISO 06» y
+«PISO-06» igual); Rent to Rent y Gestión en explotación valen para pisos enteros; los errores
+técnicos (BD, red, sesión) se muestran con texto comprensible en todo el CRM
+(`src/lib/mensajeError.mjs`). Requiere la migración `sql_renombrar_inmueble_cascada.sql`
+(app), ya aplicada en producción el mismo día.
+
 ## Vídeo del recordatorio de pago en Ayuda — 17 diciembre 2026
 
 `crm-ayuda-video-20261217`, fuente app `abeea9f` (rama `deploy/crm-ayuda-video-20261217` =
