@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8" />
+  <script src="/assets/js/nize-datos-publicos-v1.js"></script>
 <!-- Google Consent Mode: reutiliza la preferencia del sitio. -->
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);} (function(){var c=null;try{c=JSON.parse(localStorage.getItem('automanize_cookie_consent'));}catch(e){}var s=c&&c.marketing?'granted':'denied';gtag('consent','default',{ad_storage:s,ad_user_data:s,ad_personalization:s,analytics_storage:s,functionality_storage:'granted',security_storage:'granted',wait_for_update:500});})();</script>
 <!-- Google Tag Manager -->
@@ -260,6 +261,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     .opt:hover { border-color: var(--muted); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(0,0,0,.28); }
     .opt:active { transform: translateY(0) scale(.98); box-shadow: none; }
     .opt.sel { border-color: var(--accent); background: var(--accent-dim); }
+    .contrato { border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    .contrato-tit { font-weight: 600; margin-bottom: 10px; }
+    .contrato-tipos { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .contrato-tipos .opt { width: auto; margin: 0; padding: 10px 14px; }
+    .contrato-n { grid-template-columns: repeat(3, 1fr); margin-bottom: 16px; }
+    .contrato-n .bool-btn { min-height: 52px; padding: 12px; }
     .opt-dot {
       width: 18px; height: 18px; border: 2px solid var(--border); border-radius: 50%;
       flex-shrink: 0; transition: border-color .18s cubic-bezier(.16,1,.3,1), background .18s cubic-bezier(.16,1,.3,1);
@@ -458,13 +465,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   async function sbGet(table, qs) {
     const url = new URL(`${SUPABASE_URL}/rest/v1/${table}`);
     Object.entries(qs).forEach(([k, v]) => url.searchParams.set(k, v));
-    const r = await fetch(url.toString(), { headers: BASE_HEADERS });
+    const r = await nizeFetchDatos(url.toString(), { headers: BASE_HEADERS });
     if (!r.ok) { const t = await r.text(); throw new Error(`GET ${table}: ${r.status} ${t}`); }
     return r.json();
   }
 
   async function sbRpc(fn, params) {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+    const r = await nizeFetchDatos(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
       method: 'POST',
       headers: BASE_HEADERS,
       body: JSON.stringify(params),
@@ -499,6 +506,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     submitting: false,
     fieldErr:   '',
     privacyAccepted: false,
+    contratos:  {},        // { campo → { n, items } } mientras se rellenan
     inmueble:   null,      // piso/habitación del enlace /f/<slug>?i=<id_inmueble>
   };
 
@@ -581,12 +589,19 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
   function condicionCompleta(c) {
     if (c?.op === 'es') return Array.isArray(c.valor) && c.valor.length > 0;
-    return (c?.op === 'menor' || c?.op === 'mayor') && c.valor !== '' && c.valor !== null && Number.isFinite(Number(c.valor));
+    return ['menor', 'mayor', 'menos_contratos'].includes(c?.op) && c.valor !== '' && c.valor !== null && Number.isFinite(Number(c.valor));
   }
 
   function cumpleCondicion(step, c) {
     const v = S.answers[step.campo_clientes];
     if (v === undefined || v === null || String(v).trim() === '') return false;
+    if (step.tipo_input === 'contratos') {
+      const lista = leerContratos(v);
+      if (c.op === 'menos_contratos') return lista.length < Number(c.valor);
+      if (c.op === 'es') return lista.some(x => c.valor.includes(x.tipo));
+      const total = lista.reduce((t, x) => t + x.ingresos, 0);
+      return c.op === 'menor' ? total < Number(c.valor) : total > Number(c.valor);
+    }
     if (c.op === 'es') {
       const sel = TIPOS_MULTI.includes(step.tipo_input) ? String(v).split(',').map(s => s.trim()) : [String(v)];
       return c.valor.some(x => sel.includes(String(x)));
@@ -596,7 +611,53 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     return c.op === 'menor' ? n < Number(c.valor) : n > Number(c.valor);
   }
 
+  // ─── Contratos: cuántos y, por cada uno, tipo e ingresos ─────────────────────
+  // La respuesta viaja como JSON [{ tipo, ingresos }]; la base de datos la pasa a texto.
+  function leerContratos(v) {
+    try { const l = JSON.parse(v || '[]'); return Array.isArray(l) ? l : []; } catch { return []; }
+  }
+
+  function estadoContratos(step) {
+    const st = (S.contratos[step.campo_clientes] ??= { n: 0, items: [{}, {}, {}] });
+    // Una sola persona: un contrato, sin preguntar cuántos.
+    const sola = visibleSteps().some(s => s.campo_clientes === 'n_ocupantes') && Number(S.answers.n_ocupantes) === 1;
+    return { items: st.items, n: sola ? 1 : st.n, sola, guardar: n => { st.n = n; } };
+  }
+
+  function guardarContratos(step) {
+    const { n, items } = estadoContratos(step);
+    const lista = items.slice(0, n).map(x => ({ tipo: x.tipo, ingresos: Number(x.ingresos) }));
+    const ok = n > 0 && items.slice(0, n).every(x => x.tipo && x.ingresos !== undefined && x.ingresos !== '' && Number(x.ingresos) >= 0);
+    S.answers[step.campo_clientes] = ok ? JSON.stringify(lista) : '';
+  }
+
+  function renderContratos(step) {
+    const { n, items, sola } = estadoContratos(step);
+    const cuantos = sola ? '' : `<div class="bool-grid contrato-n">${[1, 2, 3].map(k => `
+      <button type="button" class="bool-btn${n === k ? ' sel' : ''}" data-n="${k}">${k}</button>`).join('')}</div>`;
+    return cuantos + items.slice(0, n).map((x, i) => `
+      <div class="contrato">
+        ${n > 1 ? `<div class="contrato-tit">Contrato ${i + 1}</div>` : ''}
+        <div class="contrato-tipos">${step.opciones.map(o => `
+          <button type="button" class="opt${x.tipo === o.value ? ' sel' : ''}" data-i="${i}" data-tipo="${esc(o.value)}"><span class="opt-dot"></span>${esc(o.label)}</button>`).join('')}</div>
+        <input type="number" inputmode="numeric" min="0" data-ingresos="${i}" value="${esc(x.ingresos ?? '')}" placeholder="Ingresos netos al mes (€)" aria-label="Ingresos netos al mes del contrato ${i + 1}" />
+      </div>`).join('');
+  }
+
+  function bindContratos(step) {
+    const { items, guardar } = estadoContratos(step);
+    const repintar = () => { guardarContratos(step); S.fieldErr = ''; S.skipEnterAnim = true; render(); };
+    document.querySelectorAll('[data-n]').forEach(b => b.addEventListener('click', () => { guardar(Number(b.dataset.n)); repintar(); }));
+    document.querySelectorAll('[data-tipo]').forEach(b => b.addEventListener('click', () => { items[b.dataset.i].tipo = b.dataset.tipo; repintar(); }));
+    document.querySelectorAll('[data-ingresos]').forEach(el => el.addEventListener('input', () => {
+      items[el.dataset.ingresos].ingresos = el.value; S.fieldErr = ''; guardarContratos(step);
+    }));
+  }
+
   function respuestaLegible(step) {
+    if (step.tipo_input === 'contratos') {
+      return leerContratos(S.answers[step.campo_clientes]).map(c => `${c.tipo} ${c.ingresos} €`).join(' + ');
+    }
     const v = String(S.answers[step.campo_clientes] ?? '');
     const vals = TIPOS_MULTI.includes(step.tipo_input) ? v.split(',').map(s => s.trim()) : [v];
     return vals.map(x => step.opciones.find(o => o.value === x)?.label ?? x).join(', ');
@@ -604,7 +665,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
   function reglaQueDescarta() {
     const vis = visibleSteps();
-    const porFila = Object.fromEntries(vis.filter(s => s.fila_id).map(s => [s.fila_id, s]));
+    const porFila = indicePreguntas(vis);
     for (const s of vis) {
       for (const r of s.reglas || []) {
         const conds = [[s, r], ...(Array.isArray(r.y) ? r.y : []).map(c => [porFila[c.pregunta], c])];
@@ -670,11 +731,24 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     return `<div class="inmueble-tag">Solicitas: <b>${esc(i.nombre || (i.tipo === 'habitacion' ? 'Habitación' : 'Vivienda'))}</b>${detalle ? `<span>${esc(detalle)}</span>` : ''}</div>`;
   }
 
+  // Una condición señala una pregunta por su fila o, si es del catálogo, por su
+  // pregunta_id (así las preguntas añadidas pueden mirar las del principal).
+  function indicePreguntas(steps) {
+    return Object.fromEntries(steps.filter(s => s.fila_id).flatMap(s => [s.fila_id, s.pregunta_id, ...(s.alias ?? [])].map(id => [id, s])));
+  }
+
+  // "Mostrar solo si…": mira preguntas anteriores que se estén mostrando. Si la
+  // pregunta que mira no existe en este formulario, la condición no se aplica.
   function visibleSteps() {
-    return S.steps.filter(s => {
-      if (s.clave === 'aval_ingreso' && S.answers['tieneAval'] === 'false') return false;
-      return true;
-    });
+    const todas = indicePreguntas(S.steps);
+    const vis = [];
+    for (const s of S.steps) {
+      if (s.clave === 'aval_ingreso' && S.answers['tieneAval'] === 'false') continue;
+      const conds = (Array.isArray(s.mostrar_si) ? s.mostrar_si : []).filter(c => todas[c.pregunta] && condicionCompleta(c));
+      if (!conds.every(c => vis.includes(todas[c.pregunta]) && cumpleCondicion(todas[c.pregunta], c))) continue;
+      vis.push(s);
+    }
+    return vis;
   }
 
   // Pasos con teclado: el botón va pegado al campo para no tener que
@@ -797,6 +871,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           </button>`).join('');
       }
 
+      case 'contratos':
+        return renderContratos(step);
+
       case 'boolean':
         if (!step.opciones.length) return `<p class="no-opts">Sin opciones.</p>`;
         return `<div class="bool-grid">${step.opciones.map((o, i) => `
@@ -827,6 +904,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
   function bindField(step) {
     const { tipo_input, campo_clientes } = step;
+
+    if (tipo_input === 'contratos') bindContratos(step);
 
     if (tipo_input === 'text' || tipo_input === 'number' || tipo_input === 'email') {
       const el = document.getElementById('field');
@@ -893,6 +972,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       }
     }
 
+    if (step.tipo_input === 'contratos') guardarContratos(step);
     let empty;
     if (step.tipo_input === 'phone_prefix') {
       empty = !S.answers.__prefijo || !S.answers.__telefonoNum || S.answers.__telefonoNum.trim() === '';
@@ -985,12 +1065,15 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ token: formToken, tenant_id: S.tenantId, telefono: S.telefono, cliente_id: clienteId }),
-        }).then(r => {
+        }).then(async r => {
           if (!r.ok) console.error('Aviso al tenant fallido:', r.status, r.statusText);
+          // avisoGestor === false: ha llegado, pero el WhatsApp no ha salido (bot apagado…).
+          const datos = r.ok ? await r.json().catch(() => null) : null;
+          const sinAviso = datos?.avisoGestor === false;
           return sbRpc('registrar_estado_webhook_formulario', {
             p_form_token: formToken,
-            p_status: r.ok ? 'enviado' : 'error',
-            p_error: r.ok ? null : `HTTP ${r.status} ${r.statusText}`,
+            p_status: !r.ok ? 'error' : sinAviso ? 'pendiente' : 'enviado',
+            p_error: !r.ok ? `HTTP ${r.status} ${r.statusText}` : sinAviso ? datos.motivo || null : null,
           });
         }).catch(err => {
           console.error('Aviso al tenant fallido:', err);
@@ -1075,13 +1158,45 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       S.tenantEmail = tenantInfo?.email_contacto || '';
       S.tieneWhatsapp = S.mode === 'public' ? (tenantInfo?.tiene_whatsapp !== false) : true;
 
-      // Preguntas activas del tenant
-      const tp = await sbGet('tenant_preguntas', {
-        select: 'id,pregunta_id,tipo_input,pregunta_texto_custom,opciones_custom,reglas_descarte,orden',
+      // Enlace de un inmueble concreto: si sigue disponible, puede tener su
+      // formulario personalizado (habitación → piso → propietario → todos los
+      // pisos). Si no lo tiene, o el inmueble ya no está, va el general.
+      let varianteId = null;
+      let anadidos = [];
+      if (inmuebleId) {
+        try {
+          const rows = await sbRpc('get_inmueble_publico', { p_tenant_id: tenantId, p_id: inmuebleId });
+          S.inmueble = (Array.isArray(rows) ? rows[0] : rows) || null;
+        } catch { S.inmueble = null; }
+        if (S.inmueble) {
+          try {
+            varianteId = await sbRpc('get_formulario_variante', { p_tenant_id: tenantId, p_inmueble_id: inmuebleId }) || null;
+          } catch { varianteId = null; }
+          try {
+            anadidos = await sbRpc('get_formulario_anadidos', { p_tenant_id: tenantId, p_inmueble_id: inmuebleId }) || [];
+          } catch { anadidos = []; }
+        }
+      }
+
+      // Preguntas activas del formulario que toca
+      const leerPreguntas = (variante) => sbGet('tenant_preguntas', {
+        select: 'id,pregunta_id,tipo_input,pregunta_texto_custom,opciones_custom,reglas_descarte,mostrar_si,orden',
         tenant_id: `eq.${tenantId}`,
+        variante_id: variante ? `eq.${variante}` : 'is.null',
         activa: 'eq.true',
         order: 'orden.asc',
       });
+      // Al principal se suman los formularios que solo añaden preguntas (del más
+      // general al más concreto). Una pregunta repetida sale una vez, con la
+      // versión más concreta y en el sitio de la primera.
+      const tp = [];
+      for (const filas of await Promise.all([varianteId, ...anadidos].map(leerPreguntas))) {
+        filas.forEach(fila => {
+          const i = fila.pregunta_id ? tp.findIndex(x => x.pregunta_id === fila.pregunta_id) : -1;
+          if (i === -1) tp.push(fila);
+          else tp[i] = { ...fila, alias: [...(tp[i].alias ?? []), tp[i].id] };
+        });
+      }
 
       if (!tp.length) { S.screen = 'error'; S.errorKey = 'generic'; render(); return; }
 
@@ -1101,6 +1216,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             pregunta_id:    row.id,
             fila_id:        row.id,
             reglas:         row.reglas_descarte,
+            mostrar_si:     row.mostrar_si,
+            alias:          row.alias,
             clave:          row.id,
             campo_clientes: `__p_${row.id}`,
             textoMostrar:   row.pregunta_texto_custom,
@@ -1114,6 +1231,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           pregunta_id:    row.pregunta_id,
           fila_id:        row.id,
           reglas:         row.reglas_descarte,
+            mostrar_si:     row.mostrar_si,
+            alias:          row.alias,
           clave:          cat.clave,
           campo_clientes: cat.campo_clientes,
           textoMostrar:   row.pregunta_texto_custom || cat.pregunta_texto,
@@ -1133,15 +1252,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       }
 
       // Enlace de un inmueble concreto: se muestra arriba y sobran las
-      // preguntas de zona y calle. Si ya no está disponible, formulario normal.
-      if (inmuebleId) {
-        try {
-          const rows = await sbRpc('get_inmueble_publico', { p_tenant_id: tenantId, p_id: inmuebleId });
-          S.inmueble = (Array.isArray(rows) ? rows[0] : rows) || null;
-        } catch { S.inmueble = null; }
-        if (S.inmueble) {
-          S.steps = S.steps.filter(s => !['dynamic_zone_multi_select', 'dynamic_street_multi_select'].includes(s.tipo_input));
-        }
+      // preguntas de zona y calle.
+      if (S.inmueble) {
+        S.steps = S.steps.filter(s => !['dynamic_zone_multi_select', 'dynamic_street_multi_select'].includes(s.tipo_input));
       }
 
       // Zonas dinámicas para dynamic_zone_multi_select

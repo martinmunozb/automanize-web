@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+  <script src="/assets/js/nize-datos-publicos-v1.js"></script>
 <!-- Google Consent Mode: reutiliza la preferencia del sitio. -->
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);} (function(){var c=null;try{c=JSON.parse(localStorage.getItem('automanize_cookie_consent'));}catch(e){}var s=c&&c.marketing?'granted':'denied';gtag('consent','default',{ad_storage:s,ad_user_data:s,ad_personalization:s,analytics_storage:s,functionality_storage:'granted',security_storage:'granted',wait_for_update:500});})();</script>
 <!-- Google Tag Manager -->
@@ -838,7 +839,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   const SUPABASE_URL = 'https://edjugpekcntzvqaskbmc.supabase.co';
   const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVkanVncGVrY250enZxYXNrYm1jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIxMTc0NjksImV4cCI6MjA4NzY5MzQ2OX0.JOyutVcE_OB5Bszuz12_aTBK4RRzD-a79QQ3uLS7IyA';
   const { createClient } = window.supabase;
-  const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { global: { fetch: window.nizeFetchDatos } });
 
   let currentUser = null;
 
