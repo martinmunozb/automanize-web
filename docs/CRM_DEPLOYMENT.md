@@ -1,5 +1,20 @@
 # CRM releases
 
+## Seendy: pause the assistant per conversation; reliable 24 h window — 2026-12-21
+
+Release `crm-seendy-pausa-20261221`, source `5eb144785576a57bbce436c38d1dd86a68261283`
+(`crm-seendy-espacio-20261221` source `12c642b` + automanize-app#181, branch
+`chore/seendy-pausa-source-20261221`). Chat header button to pause the assistant for 1 h,
+24 h, a custom duration or indefinitely, and to resume it. Requires the Supabase migration
+`seendy_pausa_bot_20261221` (applied the same day: `bot_paused_until`, `pause_bot` command,
+`lead_paused` honours the end time, pg_cron `seendy-reanudar-pausas`). The 24 h window no
+longer shows as closed right after a customer message (10 min clock margin).
+
+Activated 2026-12-21 ~11:18 Europe/Madrid by copying the 47 changed `app/` files (assets
+first). All 47 verified (assets publicly, HTML on the origin). Live browser check with
+mocked session/API: workspace switch and the assistant button. Backup:
+`/var/backups/automanize/crm-seendy-pausa-before-20261221T101830Z.tar.gz`.
+
 ## Seendy: switching workspace (Comercial / Pruebas) sticks — 2026-12-21
 
 Release `crm-seendy-espacio-20261221`, source `12c642bad3fa7560cf63186acff680df9d854acd`
