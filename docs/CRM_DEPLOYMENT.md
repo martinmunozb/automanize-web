@@ -1,5 +1,22 @@
 # CRM releases
 
+## Seendy: switching workspace (Comercial / Pruebas) sticks — 2026-12-21
+
+Release `crm-seendy-espacio-20261221`, source `12c642bad3fa7560cf63186acff680df9d854acd`
+(`crm-mensajes-editables-20261220` source `7a922d0` + automanize-app#180, branch
+`chore/seendy-espacio-source-20261221`). The CRM always opens the Seendy iframe without an
+organization, so choosing another workspace was lost whenever the panel remounted. Seendy now
+remembers the last workspace per user (organization id only, `localStorage`) and reopens it if
+`/seendy/organizaciones` still lists it; otherwise the default workspace is prepared. Menu
+options are buttons that keep the current view. No backend, data, route or permission changes.
+
+Activated 2026-12-21 ~11:00 Europe/Madrid by copying the 62 changed `app/` files (assets first,
+HTML and manifests last). 59 public files match byte for byte; the three HTML files match on the
+origin and differ publicly only by Cloudflare's challenge injection. Browser check against the
+live site with mocked session/API (no real data): switch to Pruebas, remount, back to Comercial,
+foreign stored id falls back to the default. Backup:
+`/var/backups/automanize/crm-seendy-espacio-before-20261221T095855Z.tar.gz`.
+
 ## Orden natural, Rent to Rent de piso entero y errores comprensibles — 18 diciembre 2026
 
 `crm-ayc-orden-errores-20261218`, fuente app `9464c11` (rama `chore/crm-ayc-orden-errores-20261218`
