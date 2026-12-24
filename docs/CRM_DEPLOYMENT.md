@@ -1,5 +1,15 @@
 # CRM releases
 
+## Tutorial nuevo «Primeros pasos» y menú en móvil — 24 diciembre 2026
+
+`crm-tutorial-20261224`, fuente app `9e9023347dcd56c2872f90c35dc4af36b553298f` (rama `deploy/crm-tutorial-20261224` =
+`5eb1447` de `crm-seendy-pausa-20261221` + los tres commits del tutorial, que también están en
+main hasta `a096959`), encima de `crm-seendy-pausa-20261221`. Sustituye el tutorial antiguo por
+un recorrido de ocho paradas y una lista de seis tareas que se marcan solas con los datos, con
+guía «Hazlo conmigo». Funciona en móvil y en pantallas de menos de 1380 px. Incluye la
+corrección de automanize-app#170: en móvil, la barra lateral ya no empuja el CRM fuera de la
+pantalla. Sin cambios de datos, rutas, permisos ni backend. Pendiente de activar en el VPS.
+
 ## Seendy: pause the assistant per conversation; reliable 24 h window — 2026-12-21
 
 Release `crm-seendy-pausa-20261221`, source `5eb144785576a57bbce436c38d1dd86a68261283`
